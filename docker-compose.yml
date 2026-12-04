@@ -1,0 +1,122 @@
+# docker-compose.yml — Local development environment
+#
+# WHY THIS EXISTS:
+# Eliminates "works on my machine." Every developer runs the same stack.
+# The app container is built from your Dockerfile — the same image used in CI
+# and production — so local and prod are as close as possible.
+#
+# USAGE:
+#   Start:         docker compose up
+#   Start (bg):    docker compose up -d
+#   Rebuild:       docker compose up --build
+#   Stop:          docker compose down
+#   Stop + wipe:   docker compose down -v   (removes volumes — destroys local DB)
+#   Logs:          docker compose logs -f app
+#   Shell into app: docker compose exec app sh
+#
+# NEVER use this compose file for production.
+# Production runs the container image directly, not via compose.
+
+name: myapp  # Change to your project name
+
+services:
+
+  # ─────────────────────────────────────────────
+  # APPLICATION
+  # ─────────────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime       # Use the runtime stage (not builder)
+      args:
+        APP_VERSION: dev
+        GIT_SHA: ${GIT_SHA:-local}
+    image: myapp:local       # Local image tag — not pushed to registry
+    ports:
+      - "${PORT:-3000}:3000"
+    env_file:
+      - .env                 # Loaded from your local .env file
+    environment:
+      NODE_ENV: development   # Override for local dev
+    volumes:
+      # Hot reload: mount source code so changes are reflected without rebuild
+      # Comment this out to test the production image behaviour
+      - ./src:/app/src:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      # redis:               # Uncomment if your app needs Redis
+      #   condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # DATABASE
+  # ─────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB:       ${DB_NAME:-myapp_development}
+      POSTGRES_USER:     ${DB_USER:-myapp}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-devpassword}
+    ports:
+      - "${DB_PORT:-5432}:5432"   # Expose so you can connect from host (TablePlus, DBeaver, etc.)
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Mount init scripts if you have them:
+      # - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-myapp} -d ${DB_NAME:-myapp_development}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # CACHE (optional — uncomment if your stack uses Redis)
+  # ─────────────────────────────────────────────
+  # redis:
+  #   image: redis:7-alpine
+  #   command: redis-server --appendonly yes
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis_data:/data
+  #   healthcheck:
+  #     test: ["CMD", "redis-cli", "ping"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
+  #   restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # DATABASE MIGRATIONS (run-once job pattern)
+  # Runs migrations then exits. Only starts if db is healthy.
+  # ─────────────────────────────────────────────
+  # migrate:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #     target: builder       # Uses the builder stage which has dev tools
+  #   command: npm run migrate
+  #   env_file: .env
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   restart: "no"           # Exit after running, don't restart
+
+# ─────────────────────────────────────────────
+# VOLUMES
+# Named volumes persist data between container restarts.
+# docker compose down -v destroys them (fresh DB).
+# ─────────────────────────────────────────────
+volumes:
+  postgres_data:
+  # redis_data:

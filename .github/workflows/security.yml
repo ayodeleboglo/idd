@@ -1,0 +1,269 @@
+# Security Workflow — Layer 2 (Configurable Extensions)
+#
+# WHY THIS FILE EXISTS:
+# Layer 1 (ci.yml) covers universal controls. This file covers SAST and
+# container scanning, which vary by language and project type.
+#
+# HOW TO ACTIVATE FOR YOUR PROJECT:
+# 1. Keep this file as-is (all jobs are conditional)
+# 2. Set the appropriate inputs/variables to enable the scans you need
+# 3. See docs/SDLC.md Section 7 for the Layer 2 selection guide
+#
+# FINDING DISPOSITIONS:
+# If a scan blocks your PR, see docs/SECURITY-RUNBOOK.md Section 3.
+# Do not suppress findings without documentation and Engineering Lead approval.
+
+name: Security Scan (Layer 2)
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main]
+  schedule:
+    # Run weekly on main even without PRs — catches newly published CVEs
+    # WHY: A vulnerability published Tuesday affects your Monday code too.
+    - cron: '0 9 * * 1'  # Every Monday at 9:00 AM UTC
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ─────────────────────────────────────────────
+  # SEMGREP — Language-agnostic SAST
+  # WHY: Semgrep catches vulnerability patterns across languages.
+  # It's configurable — rulesets are tuned per project, not defaults.
+  # Defaults generate too many false positives and teach teams to ignore alerts.
+  #
+  # ACTIVATE: Set ENABLE_SEMGREP to 'true' in repo variables
+  # (Settings > Secrets and variables > Actions > Variables)
+  # ─────────────────────────────────────────────
+  semgrep:
+    name: SAST — Semgrep
+    runs-on: ubuntu-latest
+    # Remove the 'if' condition once you've activated this for your project
+    if: vars.ENABLE_SEMGREP == 'true' || github.event_name == 'schedule'
+    container:
+      image: semgrep/semgrep
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run Semgrep
+        run: |
+          semgrep ci \
+            --config=auto \
+            --error \
+            --json-output=semgrep-results.json \
+            2>&1 | tee semgrep-output.txt
+        env:
+          SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
+        # Findings interpretation:
+        # ERROR severity = merge-blocking
+        # WARNING severity = reported but not blocking (configure in .semgrepignore)
+        # If a finding is wrong: see docs/SECURITY-RUNBOOK.md Section 3
+
+      - name: Upload Semgrep results
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: semgrep-results.json
+        continue-on-error: true  # SARIF upload is best-effort
+
+  # ─────────────────────────────────────────────
+  # CODEQL — GitHub's built-in SAST
+  # WHY: Deep semantic analysis. Catches complex multi-step vulnerabilities
+  # that simpler pattern matchers miss.
+  #
+  # ACTIVATE: Enable in GitHub Settings > Code Security > Code scanning
+  # (Free for public repos and GitHub Advanced Security customers)
+  # ─────────────────────────────────────────────
+  codeql:
+    name: SAST — CodeQL
+    runs-on: ubuntu-latest
+    if: vars.ENABLE_CODEQL == 'true'
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # Set the languages for your project
+        # Supported: c-cpp, csharp, go, java-kotlin, javascript-typescript, python, ruby, swift
+        language: ['javascript-typescript']  # Customise this
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          # Use the default queries + security-and-quality for broader coverage
+          queries: security-and-quality
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"
+
+  # ─────────────────────────────────────────────
+  # TRIVY — Container & Infrastructure Scanning
+  # WHY: Container base images contain OS packages with CVEs.
+  # This catches them before the image is pushed to a registry.
+  #
+  # ACTIVATE: Set ENABLE_TRIVY to 'true' in repo variables
+  # Requires: Dockerfile in the repo root
+  # ─────────────────────────────────────────────
+  trivy:
+    name: Container Scan — Trivy
+    runs-on: ubuntu-latest
+    if: vars.ENABLE_TRIVY == 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Docker image for scanning
+        run: docker build -t scan-target:${{ github.sha }} .
+        # WHY build before scanning: scan the actual image, not just the Dockerfile
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: 'scan-target:${{ github.sha }}'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+          severity: 'HIGH,CRITICAL'    # Only fail on HIGH and CRITICAL
+          exit-code: '1'               # Fail the job on findings
+          ignore-unfixed: true          # Only flag vulnerabilities with available fixes
+          # WHY ignore-unfixed: An unfixable CVE cannot be remediated — only accepted.
+          # Flagging unfixable CVEs creates noise without actionable paths.
+
+      - name: Upload Trivy results to GitHub Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: 'trivy-results.sarif'
+          category: 'trivy-container'
+
+  # ─────────────────────────────────────────────
+  # BANDIT — Python-specific SAST
+  # WHY: Bandit understands Python security patterns that generic tools miss.
+  # Activate for Python projects in addition to Semgrep.
+  #
+  # ACTIVATE: Set ENABLE_BANDIT to 'true' in repo variables
+  # ─────────────────────────────────────────────
+  bandit:
+    name: SAST — Bandit (Python)
+    runs-on: ubuntu-latest
+    if: vars.ENABLE_BANDIT == 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Bandit
+        run: pip install bandit[toml] --break-system-packages
+
+      - name: Run Bandit
+        run: |
+          bandit -r . \
+            -c pyproject.toml \
+            --severity-level medium \
+            --confidence-level medium \
+            -f json \
+            -o bandit-report.json \
+            --exit-zero
+          # --exit-zero: don't fail here; we parse the output below
+          cat bandit-report.json
+
+      - name: Parse Bandit results
+        run: |
+          HIGH=$(cat bandit-report.json | python3 -c "import json,sys; d=json.load(sys.stdin); print(len([i for i in d['results'] if i['issue_severity'] in ['HIGH','CRITICAL']]))")
+          echo "High/Critical findings: $HIGH"
+          if [ "$HIGH" -gt "0" ]; then
+            echo "::error::Bandit found $HIGH high/critical severity findings. See docs/SECURITY-RUNBOOK.md Section 3"
+            exit 1
+          fi
+
+  # ─────────────────────────────────────────────
+  # GOSEC — Go-specific SAST
+  # WHY: gosec understands Go's security surface. Detects hardcoded
+  # credentials, unsafe operations, and misuse of crypto primitives.
+  #
+  # ACTIVATE: Set ENABLE_GOSEC to 'true' in repo variables
+  # ─────────────────────────────────────────────
+  gosec:
+    name: SAST — Gosec (Go)
+    runs-on: ubuntu-latest
+    if: vars.ENABLE_GOSEC == 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Run Gosec
+        uses: securego/gosec@master
+        with:
+          args: '-severity high -confidence medium -fmt sarif -out gosec-results.sarif ./...'
+
+      - name: Upload Gosec results
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: gosec-results.sarif
+          category: 'gosec'
+
+  # ─────────────────────────────────────────────
+  # SECURITY SCAN SUMMARY
+  # Aggregates Layer 2 results. Branch protection can require this job
+  # (instead of individual scan jobs) so adding new scans doesn't require
+  # updating branch protection rules.
+  # ─────────────────────────────────────────────
+  security-complete:
+    name: Security Scan Complete
+    runs-on: ubuntu-latest
+    if: always()
+    needs:
+      - semgrep
+      - codeql
+      - trivy
+      - bandit
+      - gosec
+    steps:
+      - name: Check required security scans passed
+        run: |
+          echo "Security scan results:"
+          echo "  Semgrep: ${{ needs.semgrep.result }}"
+          echo "  CodeQL: ${{ needs.codeql.result }}"
+          echo "  Trivy: ${{ needs.trivy.result }}"
+          echo "  Bandit: ${{ needs.bandit.result }}"
+          echo "  Gosec: ${{ needs.gosec.result }}"
+
+          # Only fail if a job actually ran and failed (not if it was skipped)
+          for result in \
+            "${{ needs.semgrep.result }}" \
+            "${{ needs.codeql.result }}" \
+            "${{ needs.trivy.result }}" \
+            "${{ needs.bandit.result }}" \
+            "${{ needs.gosec.result }}"; do
+            if [[ "$result" == "failure" ]]; then
+              echo "::error::A security scan failed. See findings above and docs/SECURITY-RUNBOOK.md"
+              exit 1
+            fi
+          done
+          echo "All active security scans passed."

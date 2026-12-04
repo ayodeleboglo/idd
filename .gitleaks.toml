@@ -1,0 +1,66 @@
+# Gitleaks Configuration
+#
+# WHY THIS FILE EXISTS:
+# Gitleaks scans every commit for secrets. This configuration:
+# 1. Extends the default ruleset (which catches most common credential formats)
+# 2. Adds allowlist entries for known false positives (managed by Template Owner)
+#
+# RULES FOR THIS FILE:
+# - Only the Template Owner modifies this file
+# - Every allowlist entry MUST have a comment explaining why it's allowed
+# - Allowlist entries are reviewed quarterly
+# - Suppressing a real secret here is a security incident
+
+[extend]
+# Use the default Gitleaks rules as the base
+# These cover: AWS, GCP, Azure, GitHub, Stripe, Twilio, SendGrid, and many more
+useDefault = true
+
+# ─────────────────────────────────────────────
+# GLOBAL ALLOWLIST
+# Entries here apply to all scans.
+# Each entry must have a documented reason.
+# ─────────────────────────────────────────────
+[allowlist]
+description = "Global allowlist — managed by Template Owner"
+
+# Allowlist specific commits (for historical issues that have been remediated)
+# Format: git commit SHA
+# commits = [
+#   "abc123def456",  # Reason: pre-SDLC commit, credential rotated 2026-01-15, confirmed by Engineering Lead
+# ]
+
+# Allowlist specific file paths (for files that contain example/test values)
+paths = [
+  '''(?i)(\.example|\.sample|test_.*|.*_test\.)''',  # .env.example, .env.sample, test files
+  '''(?i)docs/.*''',  # Documentation files (never contain real credentials)
+  '''(?i)\.md$''',    # Markdown files (documentation)
+]
+
+# Allowlist specific regex patterns (for strings that match secret patterns but aren't secrets)
+# regexes = [
+#   '''EXAMPLE_[A-Z_]+_KEY''',  # Placeholder variable names in documentation
+# ]
+
+# ─────────────────────────────────────────────
+# CUSTOM RULES
+# Add organisation-specific secret detection here.
+# The default ruleset already covers most providers.
+# ─────────────────────────────────────────────
+
+# Example: Custom internal service token pattern
+# [[rules]]
+# id = "internal-service-token"
+# description = "Internal service authentication token"
+# regex = '''INTERNAL_[A-Z0-9]{32}'''
+# secretGroup = 0
+# keywords = ["INTERNAL_"]
+# entropy = 4.0  # Require high entropy (random-looking strings)
+
+# ─────────────────────────────────────────────
+# MAINTENANCE LOG
+# Template Owner logs all allowlist changes here.
+# ─────────────────────────────────────────────
+# Date          | Change                        | Approved by
+# ------------- | ----------------------------- | -----------
+# 2026-05-13    | Initial configuration         | Engineering Lead

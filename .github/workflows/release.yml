@@ -1,0 +1,350 @@
+# Release Workflow
+#
+# WHY THIS FILE EXISTS:
+# Releases are a security and quality gate. This workflow enforces:
+# - Immutable build artifacts (what's tested is what's deployed)
+# - Container images are the primary deployment vehicle
+# - Every image is pushed to GitHub Container Registry (GHCR), versioned by SemVer
+# - Staging and production deploy the EXACT SAME image digest — no rebuilds
+# - Production deploy requires explicit human approval
+# - Full audit trail via GitHub Releases
+#
+# TRIGGER: Push a tag matching v*.*.* (e.g., v1.2.3)
+# This is intentional — releases are deliberate, not automatic.
+#
+# IMAGE TAGGING STRATEGY:
+#   ghcr.io/org/repo:1.2.3          ← exact version (immutable, use for deploys)
+#   ghcr.io/org/repo:1.2            ← minor version (updated on patch releases)
+#   ghcr.io/org/repo:latest         ← latest stable release
+#   ghcr.io/org/repo:sha-<7chars>   ← git sha (for traceability)
+#
+# DEPLOY JOBS:
+# Deploy jobs pull from GHCR using the image digest output by the push job.
+# This guarantees staging and production run identical bytes.
+#
+# NOTE: If your project does NOT use Docker, replace the docker-build-push job
+# with your artifact build step (npm build, go build, etc.) and update the
+# deploy jobs accordingly.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'  # SemVer tags: v1.0.0, v2.3.1, etc.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to release (e.g., v1.2.3)'
+        required: true
+        type: string
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}   # e.g., acme-org/my-service
+
+jobs:
+  # ─────────────────────────────────────────────
+  # VALIDATE
+  # Confirm we're releasing from a clean state.
+  # The tag should point to main, and CHANGELOG must have an entry.
+  # ─────────────────────────────────────────────
+  validate:
+    name: Validate Release
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.extract.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract version from tag
+        id: extract
+        run: |
+          TAG="${GITHUB_REF_NAME:-${{ inputs.tag }}}"
+          VERSION="${TAG#v}"  # Strip the 'v' prefix
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Releasing version: $VERSION"
+
+      - name: Confirm tag is on main branch
+        run: |
+          TAG="${GITHUB_REF_NAME:-${{ inputs.tag }}}"
+          BRANCHES=$(git branch -r --contains "$TAG" | grep 'origin/main' || true)
+          if [ -z "$BRANCHES" ]; then
+            echo "::error::Tag $TAG is not on the main branch. Only release from main."
+            exit 1
+          fi
+          echo "Tag is on main branch — proceeding."
+
+      - name: Confirm CHANGELOG has an entry for this version
+        run: |
+          VERSION="${{ steps.extract.outputs.version }}"
+          if ! grep -q "\[$VERSION\]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no entry for version $VERSION."
+            echo "Add a CHANGELOG entry before releasing."
+            exit 1
+          fi
+          echo "CHANGELOG entry found for $VERSION."
+
+  # ─────────────────────────────────────────────
+  # SECURITY GATE (pre-build)
+  # Re-run Gitleaks on the release tag before building the image.
+  # WHY: Belt-and-suspenders. The artifact must be clean before it's published.
+  # ─────────────────────────────────────────────
+  security-gate:
+    name: Security Gate (Gitleaks)
+    runs-on: ubuntu-latest
+    needs: [validate]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks on release tag
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          args: "--config=.gitleaks.toml"
+
+  # ─────────────────────────────────────────────
+  # BUILD & PUSH CONTAINER IMAGE TO GHCR
+  #
+  # This is the primary release artifact. The image is pushed once,
+  # and both staging and production deploy use its digest — guaranteeing
+  # identical bytes in both environments.
+  #
+  # The image is public by default (GHCR). To make it private:
+  # Settings > Packages > Container > Visibility → Private
+  # ─────────────────────────────────────────────
+  docker-build-push:
+    name: Build & Push Container Image
+    runs-on: ubuntu-latest
+    needs: [security-gate]
+    permissions:
+      contents: read
+      packages: write           # Required to push to GHCR
+      security-events: write    # Required to upload Trivy SARIF
+      attestations: write       # Required to generate build provenance
+      id-token: write           # Required for OIDC-based attestation
+    outputs:
+      image: ${{ steps.meta.outputs.tags }}
+      digest: ${{ steps.push.outputs.digest }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata (tags and labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            # SemVer: v1.2.3 → 1.2.3, 1.2, and latest
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable={{is_default_branch}}
+            # Git SHA short reference (for full traceability)
+            type=sha,prefix=sha-
+          labels: |
+            org.opencontainers.image.title=${{ github.event.repository.name }}
+            org.opencontainers.image.description=${{ github.event.repository.description }}
+            org.opencontainers.image.version=${{ needs.validate.outputs.version }}
+
+      - name: Build and push image to GHCR
+        id: push
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Build args for traceability labels inside the image
+          build-args: |
+            APP_VERSION=${{ needs.validate.outputs.version }}
+            GIT_SHA=${{ github.sha }}
+            BUILD_DATE=${{ github.event.head_commit.timestamp }}
+          # GitHub Actions cache — dramatically speeds up repeat builds
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          # Multi-platform (uncomment if you need ARM support, e.g., for AWS Graviton)
+          # platforms: linux/amd64,linux/arm64
+
+      - name: Generate build provenance attestation
+        # Creates a verifiable record of how this image was built.
+        # Allows consumers to verify the image came from this workflow.
+        uses: actions/attest-build-provenance@v1
+        with:
+          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+      - name: Run Trivy scan on pushed image
+        # Scan the published image (not just local) as final release security gate
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ needs.validate.outputs.version }}
+          format: sarif
+          output: trivy-release.sarif
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+          ignore-unfixed: true
+
+      - name: Upload Trivy release scan to GitHub Security
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: trivy-release.sarif
+
+  # ─────────────────────────────────────────────
+  # CREATE GITHUB RELEASE
+  # Creates the GitHub Release with release notes from CHANGELOG.
+  # Attaches the GHCR image reference so it's visible on the release page.
+  # ─────────────────────────────────────────────
+  create-release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    needs: [docker-build-push, validate]
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract changelog section for this version
+        id: changelog
+        run: |
+          VERSION="${{ needs.validate.outputs.version }}"
+          NOTES=$(awk "/^## \[$VERSION\]/,/^## \[/" CHANGELOG.md | head -n -1)
+          # Append image reference to release notes
+          NOTES="$NOTES
+
+          ---
+          **Container Image:**
+          \`\`\`
+          ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ needs.validate.outputs.version }}
+          \`\`\`
+          Image digest: \`${{ needs.docker-build-push.outputs.digest }}\`"
+          echo "RELEASE_NOTES<<EOF" >> $GITHUB_OUTPUT
+          echo "$NOTES" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Create GitHub Release
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ github.ref_name }}
+          release_name: Release ${{ needs.validate.outputs.version }}
+          body: ${{ steps.changelog.outputs.RELEASE_NOTES }}
+          draft: false
+          prerelease: false
+
+  # ─────────────────────────────────────────────
+  # DEPLOY TO STAGING
+  # Automatic — every release is deployed to staging immediately after push.
+  # Uses the image DIGEST (not tag) — guarantees the exact built image is deployed.
+  # ─────────────────────────────────────────────
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    needs: [create-release, docker-build-push, validate]
+    environment:
+      name: staging
+      url: https://staging.[your-domain]
+    steps:
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull verified image by digest
+        # Using digest ensures you deploy EXACTLY what was scanned and attested.
+        # Never deploy by :latest in production — it's mutable.
+        run: |
+          IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ needs.docker-build-push.outputs.digest }}"
+          echo "Deploying image: $IMAGE"
+          docker pull "$IMAGE"
+          echo "IMAGE_REF=$IMAGE" >> $GITHUB_ENV
+
+      - name: Deploy to staging
+        run: |
+          echo "Replace this with your staging deployment command."
+          echo "Deploying: $IMAGE_REF"
+          # Examples:
+          # kubectl set image deployment/myapp app=$IMAGE_REF
+          # aws ecs update-service --cluster staging --service myapp --force-new-deployment
+          # flyctl deploy --image $IMAGE_REF --app myapp-staging
+          # helm upgrade myapp ./charts/myapp --set image.digest=${{ needs.docker-build-push.outputs.digest }}
+
+      - name: Smoke test staging
+        run: |
+          echo "Replace with staging smoke test (curl health endpoint, etc.)"
+          # curl -f https://staging.[your-domain]/health
+
+  # ─────────────────────────────────────────────
+  # DEPLOY TO PRODUCTION
+  # Manual approval required. Engineering Lead must approve in GitHub.
+  # Deploys the SAME digest as staging — not a new build.
+  #
+  # WHY DIGEST-BASED:
+  # Deploying by digest eliminates the TOCTOU risk where :latest on GHCR
+  # could be updated between when staging ran and when prod deploys.
+  # The exact bytes that passed staging are what hit production.
+  # ─────────────────────────────────────────────
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: [deploy-staging, docker-build-push, validate]
+    environment:
+      name: production
+      url: https://[your-domain]
+      # Configure required reviewers in GitHub Settings > Environments > production
+      # Engineering Lead must approve before this job runs
+    steps:
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Deploy to production
+        run: |
+          IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ needs.docker-build-push.outputs.digest }}"
+          echo "Deploying image: $IMAGE"
+          echo "Replace this with your production deployment command."
+          # Same command as staging, pointing to the prod environment/cluster:
+          # kubectl set image deployment/myapp app=$IMAGE --namespace=production
+          # aws ecs update-service --cluster production --service myapp --force-new-deployment
+          # flyctl deploy --image $IMAGE --app myapp-production
+
+      - name: Verify production deployment
+        run: |
+          echo "Replace with production health check / smoke test"
+          # curl -f https://[your-domain]/health
+
+      - name: Record deployment
+        run: |
+          echo "Version ${{ needs.validate.outputs.version }} deployed to production"
+          echo "Image digest: ${{ needs.docker-build-push.outputs.digest }}"
+          echo "Deployed at: $(date -u)"
+          # Consider: update deployment tracking (Datadog, PagerDuty, Linear, etc.)

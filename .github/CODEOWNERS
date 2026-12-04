@@ -1,0 +1,58 @@
+# CODEOWNERS
+#
+# WHY THIS FILE EXISTS:
+# CODEOWNERS ensures the right people review the right code.
+# Without it, the wrong people approve changes to sensitive areas.
+# It also creates accountability — if a section has no owner, it
+# is owned by nobody, and nobody is responsible when it breaks.
+#
+# RULES:
+# - Patterns are matched from top to bottom; the LAST matching pattern wins
+# - Use @org/team-name for teams, @username for individuals
+# - A CODEOWNERS entry means: this person MUST approve PRs touching these files
+# - Update this file when team members change or new sensitive areas are added
+#
+# FORMAT: pattern    @owner-or-team
+
+# Default: Engineering Lead reviews everything unless overridden below
+*                                   @[engineering-lead-github-username]
+
+# Security-sensitive files — require Engineering Lead + security reviewer
+.gitleaks.toml                      @[engineering-lead-github-username]
+.github/workflows/security.yml      @[engineering-lead-github-username]
+.github/workflows/ci.yml            @[engineering-lead-github-username]
+SECURITY.md                         @[engineering-lead-github-username]
+
+# SDLC and process documents — require Engineering Lead
+docs/SDLC.md                        @[engineering-lead-github-username]
+docs/SECURITY-RUNBOOK.md            @[engineering-lead-github-username]
+CONTRIBUTING.md                     @[engineering-lead-github-username]
+
+# GitHub template and repository configuration
+.github/                            @[template-owner-github-username] @[engineering-lead-github-username]
+
+# Infrastructure and deployment configuration
+# Adjust paths to match your project structure
+# infra/                            @[infra-lead-github-username]
+# docker-compose*.yml               @[infra-lead-github-username]
+# Dockerfile                        @[infra-lead-github-username]
+
+# Environment and secrets configuration
+.env.example                        @[engineering-lead-github-username]
+
+# Dependency management
+package.json                        @[engineering-lead-github-username]
+package-lock.json                   @[engineering-lead-github-username]
+requirements.txt                    @[engineering-lead-github-username]
+go.mod                              @[engineering-lead-github-username]
+go.sum                              @[engineering-lead-github-username]
+Pipfile                             @[engineering-lead-github-username]
+Pipfile.lock                        @[engineering-lead-github-username]
+pyproject.toml                      @[engineering-lead-github-username]
+
+# INSTRUCTIONS FOR CUSTOMISATION:
+# 1. Replace [engineering-lead-github-username] with actual GitHub username
+# 2. Replace [template-owner-github-username] with the Template Owner's username
+# 3. Uncomment and adjust the infra section if applicable
+# 4. Add project-specific sensitive paths (auth modules, payment code, etc.)
+# 5. Update whenever the team structure changes

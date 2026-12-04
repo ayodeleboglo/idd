@@ -1,0 +1,108 @@
+# .dockerignore — Files excluded from Docker build context
+#
+# WHY THIS MATTERS:
+# Docker sends the build context to the daemon. Without this file,
+# it sends everything — node_modules, .git history, coverage reports.
+# This makes builds slow and potentially leaks files into the image.
+# Rule of thumb: if it's in .gitignore, it's probably here too.
+
+# ─────────────────────────────────────────────
+# VERSION CONTROL
+# ─────────────────────────────────────────────
+.git
+.gitignore
+.gitattributes
+
+# ─────────────────────────────────────────────
+# SECRETS & LOCAL CONFIG (CRITICAL)
+# These must never land in a container image.
+# ─────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+.secrets
+
+# ─────────────────────────────────────────────
+# NODE.JS
+# ─────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+.npm
+.cache/
+coverage/
+.nyc_output
+
+# ─────────────────────────────────────────────
+# PYTHON
+# ─────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# ─────────────────────────────────────────────
+# GO
+# ─────────────────────────────────────────────
+# Go binaries are built inside the container — don't copy host binaries
+*.exe
+*.test
+vendor/
+
+# ─────────────────────────────────────────────
+# DOCUMENTATION & DEV FILES
+# These are not needed to run the application.
+# ─────────────────────────────────────────────
+docs/
+*.md
+!README.md
+.github/
+.vscode/
+.idea/
+
+# ─────────────────────────────────────────────
+# TEST ARTEFACTS
+# ─────────────────────────────────────────────
+tests/
+test/
+__tests__/
+coverage/
+test-results/
+*.test.js
+*.spec.js
+*.test.ts
+*.spec.ts
+
+# ─────────────────────────────────────────────
+# BUILD OUTPUTS (host-side — rebuilt inside container)
+# ─────────────────────────────────────────────
+dist/
+build/
+out/
+
+# ─────────────────────────────────────────────
+# SECURITY SCAN OUTPUTS
+# ─────────────────────────────────────────────
+semgrep-results.json
+bandit-report.json
+trivy-results.sarif
+gosec-results.sarif
+
+# ─────────────────────────────────────────────
+# DOCKER FILES (no recursive Docker-in-Docker)
+# ─────────────────────────────────────────────
+docker-compose*.yml
+docker-compose*.yaml
+Dockerfile*
+!Dockerfile
