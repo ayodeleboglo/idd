@@ -11,8 +11,10 @@
 Read these in order. Don't skip to the tools.
 
 1. **`docs/SDLC.md`** — How this team works. Why the rules exist. Read Section 7 (DevSecOps) carefully.
-2. **`CONTRIBUTING.md`** — How to open a PR. Branch naming. Review expectations.
-3. **`docs/SECURITY-RUNBOOK.md`** — What to do when a security scan fails on your PR.
+2. **`README.md`** then **`docs/architecture/README.md`** — What is being built, and the reading order for the design.
+3. **`docs/architecture/ooad.md`** — Actors, domain model, rule base, lifecycles. If you touch `rules/`, read Section 5 first.
+4. **`CONTRIBUTING.md`** — How to open a PR. Branch naming. Review expectations.
+5. **`docs/SECURITY-RUNBOOK.md`** — What to do when a security scan fails on your PR.
 
 **You will hit a failing security scan in your first week.** That is normal. This is not a failure on your part — it is the system working. The runbook tells you exactly what to do.
 

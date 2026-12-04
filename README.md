@@ -1,48 +1,60 @@
-# [Project Name]
+# IDD Support Platform
 
-[![CI](https://github.com/[org]/[repo]/actions/workflows/ci.yml/badge.svg)](https://github.com/[org]/[repo]/actions/workflows/ci.yml)
-[![Security Scan](https://github.com/[org]/[repo]/actions/workflows/security.yml/badge.svg)](https://github.com/[org]/[repo]/actions/workflows/security.yml)
+A person-centered support platform for agencies serving people with intellectual and developmental disabilities (IDD): plans, shift-level task delivery, documentation, incident capture and regulatory reporting.
 
-> One-line description of what this project does and who it's for.
+[![CI](https://github.com/ayodeleboglo/idd/actions/workflows/ci.yml/badge.svg)](https://github.com/ayodeleboglo/idd/actions/workflows/ci.yml)
+[![Security Scan](https://github.com/ayodeleboglo/idd/actions/workflows/security.yml/badge.svg)](https://github.com/ayodeleboglo/idd/actions/workflows/security.yml)
+[![Model & Rules Validation](https://github.com/ayodeleboglo/idd/actions/workflows/model-validate.yml/badge.svg)](https://github.com/ayodeleboglo/idd/actions/workflows/model-validate.yml)
+
+> **Status: design phase.** This repository currently holds architecture, models, rule specifications and the engineering scaffold. No product code, no dataset, no deployment. `src/` is intentionally empty.
+
+---
+
+## What This Is
+
+Direct support professionals (DSPs) carry several plans per person — behavioral, medical, nutritional, psychological, plus a staff action plan — and execute them shift by shift. Today that work is spread across paper checklists, document folders and state portals. This project specifies software that unifies those artifacts around the person, captures documentation and incidents once, and reports to each regulator without re-keying.
+
+The architecture is **rule-based**: a jurisdiction-neutral core plus a versioned rule base per jurisdiction and program, so a new state or country is configuration, not a fork.
+
+**EIHAB Human Services (NY, NJ, PA) is a case study, not a customer, sponsor or design partner.** Nothing here is endorsed by EIHAB, and no EIHAB data is in this repository. See [docs/architecture/sources.md](docs/architecture/sources.md) for what is public, what is inferred, and what is unverified.
+
+---
+
+## Start Here
+
+| If you want to... | Read |
+|---|---|
+| Understand what is being built and why | [docs/architecture/ooad.md](docs/architecture/ooad.md) |
+| See the decisions and their rationale | [docs/architecture/adr/](docs/architecture/adr/) |
+| Trace regulation to requirement | [docs/compliance/regulatory-matrix.md](docs/compliance/regulatory-matrix.md) |
+| Check a source or a claim | [docs/architecture/sources.md](docs/architecture/sources.md) |
+| Understand how we build software | [docs/SDLC.md](docs/SDLC.md) |
+| Contribute code or docs | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Review the design as an outside model or researcher | [docs/reviews/ai-handoff.md](docs/reviews/ai-handoff.md) |
 
 ---
 
 ## Quick Start
 
+Documentation work needs nothing installed. To check models and rules locally:
+
 ```bash
-# 1. Clone
-git clone https://github.com/[org]/[repo].git
-cd [repo]
+git clone https://github.com/ayodeleboglo/idd.git
+cd idd
 
-# 2. Bootstrap (installs dependencies, pre-commit hooks, validates environment)
-chmod +x scripts/setup.sh
-./scripts/setup.sh
+# Validate rule files against the JSON Schema (needs python3 + jsonschema)
+python3 -m pip install --user jsonschema pyyaml
+python3 scripts/validate_rules.py rules/
 
-# 3. Verify
+# Well-formedness check on the VDML exchange file
+python3 -c "import xml.dom.minidom,sys; xml.dom.minidom.parse('model/vdml/idd-value-model.xml'); print('XML OK')"
+
+# Full environment bootstrap (when implementation starts)
+chmod +x scripts/setup.sh && ./scripts/setup.sh
 ./scripts/healthcheck.sh
-
-# 4. Run
-[add your run command here]
 ```
 
-**New to this team?** Read `docs/ONBOARDING.md` before writing any code.
-
----
-
-## What This Does
-
-[Replace with 2–4 sentences describing the project's purpose, primary user, and core value.]
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Language | [e.g., Python 3.12 / Node.js 20 / Go 1.22] |
-| Framework | [e.g., FastAPI / Express / Gin] |
-| Database | [e.g., PostgreSQL 15] |
-| Infrastructure | [e.g., Docker / Kubernetes / AWS Lambda] |
+New to the project? Read [docs/ONBOARDING.md](docs/ONBOARDING.md) after the architecture index.
 
 ---
 
@@ -51,99 +63,72 @@ chmod +x scripts/setup.sh
 ```
 .
 ├── .github/
-│   ├── workflows/         # CI/CD and security automation
-│   ├── ISSUE_TEMPLATE/    # Bug report, feature, security templates
+│   ├── workflows/            # CI, security, and model/rule validation
+│   ├── Issue_template/       # Bug, feature, security-finding templates
+│   ├── Discussion_template/
 │   ├── PULL_REQUEST_TEMPLATE.md
-│   └── CODEOWNERS         # Review ownership
+│   └── CODEOWNERS
 ├── docs/
-│   ├── SDLC.md            # How we build software
-│   ├── ONBOARDING.md      # Start here if you're new
-│   ├── SECURITY-RUNBOOK.md # What to do when CI security checks fail
-│   └── MIGRATION.md       # Existing project adoption tracker
-├── scripts/
-│   ├── setup.sh           # Bootstrap script
-│   └── healthcheck.sh     # Environment validation
-├── src/                   # Application source
-├── tests/                 # Test suite
-├── .env.example           # Required environment variables (no values)
-├── .gitleaks.toml         # Secrets scanner configuration
-├── CONTRIBUTING.md        # How to contribute
-├── SECURITY.md            # Vulnerability reporting policy
-└── CHANGELOG.md           # Release history
+│   ├── SDLC.md               # How we build software
+│   ├── ONBOARDING.md         # Start here if you are new
+│   ├── SECURITY-RUNBOOK.md   # Dispositioning security findings
+│   ├── MIGRATION.md
+│   ├── architecture/
+│   │   ├── README.md         # Index and reading order
+│   │   ├── ooad.md           # Object-oriented analysis and design
+│   │   ├── sources.md        # Source register with verification status
+│   │   └── adr/              # Architecture decision records
+│   ├── compliance/
+│   │   └── regulatory-matrix.md   # Regulation → requirement → rule trace
+│   └── reviews/
+│       └── ai-handoff.md     # Brief for external AI/human reviewers
+├── model/
+│   ├── sysml/                # SysML v2 textual requirements model
+│   ├── vdml/                 # Value delivery model (illustrative XML)
+│   └── uml/                  # UML/XMI exports (empty until tooling added)
+├── rules/
+│   ├── schema/               # JSON Schema for rule sets
+│   ├── NY/  NJ/  PA/         # Jurisdiction rule sets (NJ/PA pending)
+│   └── README.md             # Rule authoring and review process
+├── scripts/                  # setup, healthcheck, validate_rules
+├── src/                      # Product code (empty by design)
+├── Dockerfile
+├── docker-compose.yml
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+└── SECURITY.md
 ```
 
----
-
-## Development
-
-### Prerequisites
-
-- [List required tools and versions]
-- [e.g., Docker 24+, Node.js 20+, Python 3.12+]
-
-### Running Locally
-
-```bash
-# Start development server
-[command]
-
-# Run tests
-[command]
-
-# Run linter
-[command]
-```
-
-### Environment Variables
-
-Copy `.env.example` to `.env` and fill in values:
-
-```bash
-cp .env.example .env
-```
-
-See `.env.example` for the full list of required variables and their descriptions.
+**Where things go.** Diagrams and rationale live in `docs/architecture/`, never in chat threads. Anything that encodes a legal obligation lives in `rules/` and must cite its source. Machine models live in `model/` in text form so they diff in review.
 
 ---
 
-## Testing
+## Planned Stack
 
-```bash
-# Unit tests
-[command]
+Not yet committed; recorded here so reviews have something concrete to argue with.
 
-# Integration tests
-[command]
-
-# All tests with coverage
-[command]
-```
-
-Coverage threshold: **70%** minimum. PRs that drop coverage will be flagged.
-
----
-
-## Deployment
-
-[Describe your deployment process here.]
+| Layer | Choice | Note |
+|---|---|---|
+| Client (DSP) | Mobile-first PWA, offline queue | Shifts happen in homes and community settings with poor connectivity |
+| Client (admin) | Web app | Supervisors, clinicians, compliance, billing |
+| Backend | Modular monolith (Python) | Domain modules, not microservices at this scale |
+| Database | PostgreSQL | Versioned plans as immutable rows; see ADR-0004 |
+| Rules | Declarative rule sets in YAML/JSON, versioned | See ADR-0001 and `rules/README.md` |
+| Models | SysML v2 text in Git, VDML, UML/XMI | See ADR-0002 |
+| Hosting | HIPAA-eligible cloud, signed BAA | Required before any PHI exists |
+| Interop | FHIR-shaped data model; claims via clearinghouse later | Design target only |
 
 ---
 
-## Security
+## Boundaries and Non-Goals
 
-Found a vulnerability? **Do not open a public issue.** See `SECURITY.md` for responsible disclosure instructions.
-
----
-
-## Contributing
-
-See `CONTRIBUTING.md`. Required reading before your first PR.
+- **No real personal data in this repository.** Test fixtures use synthetic people only. A committed incident narrative about a real person is a reportable breach, not a bug.
+- **No clinical decision-making by software.** Rules prompt, require and escalate. They never decide care.
+- **No "compliance certified" claims.** The regulatory matrix states what is traced to a source and what is still unverified. HIPAA, OPWDD, NJ and PA requirements are legal questions for the agency's compliance team.
+- **EIHAB is a case study.** Using a real agency as a scenario is fine; implying endorsement is not.
 
 ---
 
-## Links
+## Contributing and Security
 
-- [SDLC & Team Process](docs/SDLC.md)
-- [New Developer Onboarding](docs/ONBOARDING.md)
-- [Security Runbook](docs/SECURITY-RUNBOOK.md)
-- [Changelog](CHANGELOG.md)
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branch naming, commit format and PR expectations. Security policy in [SECURITY.md](SECURITY.md); findings are dispositioned per [docs/SECURITY-RUNBOOK.md](docs/SECURITY-RUNBOOK.md).

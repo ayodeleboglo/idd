@@ -21,11 +21,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Architecture documentation set: `docs/architecture/` with OOAD, source register, index and four ADRs
+- Regulatory traceability matrix (`docs/compliance/regulatory-matrix.md`) with requirement IDs REQ-001..REQ-009
+- Review handoff brief and per-reviewer sections (`docs/reviews/ai-handoff.md`)
+- SysML v2 textual requirements model (`model/sysml/idd-platform.sysml`), draft, untested import
+- Illustrative VDML value model (`model/vdml/idd-value-model.xml`), explicitly not OMG-conformant
+- Rule base: JSON Schema (`rules/schema/rule.schema.json`) and New York draft rules (`rules/NY/incident.rules.yaml`)
+- Rule validator (`scripts/validate_rules.py`) enforcing schema, traceability and no-active-rule-on-unverified-source
+- `model-validate.yml` CI workflow for rules and models
+- Project README describing scope, boundaries and repository structure
+
 ### Changed
+
+- README replaced the org template placeholder with project content
+- CODEOWNERS placeholders resolved to a real account; `rules/` and `docs/compliance/` flagged as compliance-owned
+- ONBOARDING reading order extended with the architecture set
+- Removed template `intro` placeholder files from `.github/`, `docs/` and `scripts/`
 
 ### Fixed
 
+- Rule schema field renamed `on` -> `trigger`: YAML 1.1 parses a bare `on` key as boolean `true`
+- Rule dates quoted so YAML does not coerce them to date objects
+
 ### Security
+
+- No security-specific changes in this entry
 
 ---
 

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  IDD Support Platform - value delivery model
+
+  STATUS: ILLUSTRATIVE. This file is VDML-shaped but is NOT a conformant OMG VDML
+  interchange file. It uses plain element names to convey roles, capabilities,
+  the value stream, value propositions, deliverable flows and measures so the
+  content can be reviewed and later rebuilt in a VDML-capable tool (for example
+  Sparx Enterprise Architecture) and exported properly.
+
+  See docs/architecture/adr/0002-sysml-v2-text-as-source.md
+-->
+<valueDeliveryModel name="IDDSupportPlatform" version="0.1.0" status="illustrative">
+
+  <purpose>
+    Explain who receives what value at each stage of support delivery, so that
+    design decisions can be justified in value terms rather than feature terms,
+    and so that a value stream stage with no owner and no measure is visible.
+  </purpose>
+
+  <collaboration name="SupportDelivery">
+    <description>Agency, individual, clinicians, family and regulator exchanging value around one person's support.</description>
+
+    <roles>
+      <role id="R-IND" name="Individual Served">
+        <valueProposition>Choice, safety, continuity of the support I actually want.</valueProposition>
+      </role>
+      <role id="R-FAM" name="Family or Guardian">
+        <valueProposition>Assurance that support happens as agreed, and a route to raise concerns.</valueProposition>
+      </role>
+      <role id="R-DSP" name="Direct Support Professional">
+        <valueProposition>Clarity at the start of a shift; documentation that takes minutes, not a second job.</valueProposition>
+      </role>
+      <role id="R-SUP" name="Supervisor">
+        <valueProposition>Exceptions surfaced, not buried; staffing visible.</valueProposition>
+      </role>
+      <role id="R-CLIN" name="Clinician (behaviour, nurse, dietitian, psychologist)">
+        <valueProposition>Plans reach the floor on the next shift; behaviour data shows whether the plan works.</valueProposition>
+      </role>
+      <role id="R-QA" name="Quality and Compliance">
+        <valueProposition>Deadlines met and provable; audit evidence on request, not reconstructed from memory.</valueProposition>
+      </role>
+      <role id="R-CM" name="Care Manager">
+        <valueProposition>Plan information and progress without chasing the provider.</valueProposition>
+      </role>
+      <role id="R-REG" name="Regulator">
+        <valueProposition>Timely, complete, consistent reports in the required form.</valueProposition>
+      </role>
+      <role id="R-PAYER" name="Payer">
+        <valueProposition>Documentation that matches authorisation, so claims are payable.</valueProposition>
+      </role>
+    </roles>
+
+    <capabilities>
+      <capability id="C-01" name="Person and support relationship management"/>
+      <capability id="C-02" name="Plan authoring, versioning and approval"/>
+      <capability id="C-03" name="Scheduling and staff assignment"/>
+      <capability id="C-04" name="Shift task generation and completion"/>
+      <capability id="C-05" name="Service documentation"/>
+      <capability id="C-06" name="Behaviour data collection and analysis"/>
+      <capability id="C-07" name="Incident capture, review and regulatory filing"/>
+      <capability id="C-08" name="Medication and health record (read-only in v1)"/>
+      <capability id="C-09" name="Authorisation and unit tracking"/>
+      <capability id="C-10" name="Outcome measurement and reporting"/>
+      <capability id="C-11" name="Jurisdiction rule management"/>
+      <capability id="C-12" name="Audit and access governance"/>
+    </capabilities>
+
+    <valueStream id="VS-01" name="Referral to quality of life">
+      <description>
+        The primary value stream. Each stage has a receiving role, a deliverable,
+        and a measure. A stage whose measure cannot be observed is a stage the
+        product cannot improve.
+      </description>
+
+      <stage id="VS-01-01" name="Referral and intake" owner="R-SUP">
+        <deliverable to="R-IND">Complete record without the person re-telling their history</deliverable>
+        <capability ref="C-01"/>
+        <measure>Time from referral to complete record</measure>
+      </stage>
+
+      <stage id="VS-01-02" name="Eligibility and authorisation" owner="R-QA">
+        <deliverable to="R-PAYER">Eligibility and authorised units</deliverable>
+        <capability ref="C-09"/>
+        <measure>Authorised units versus delivered units</measure>
+      </stage>
+
+      <stage id="VS-01-03" name="Plan integration" owner="R-CLIN">
+        <deliverable to="R-DSP">One current plan per domain, in language a DSP can act on</deliverable>
+        <capability ref="C-02"/>
+        <measure>Plans current and approved at shift start</measure>
+      </stage>
+
+      <stage id="VS-01-04" name="Staffing and scheduling" owner="R-SUP">
+        <deliverable to="R-DSP">A shift with a named person and a task list</deliverable>
+        <capability ref="C-03"/>
+        <measure>Shifts covered; task list available offline</measure>
+      </stage>
+
+      <stage id="VS-01-05" name="Daily support and documentation" owner="R-DSP">
+        <deliverable to="R-IND">Support delivered as planned, with choice preserved</deliverable>
+        <capability ref="C-04"/>
+        <capability ref="C-05"/>
+        <measure>Documentation completeness per shift; time to document</measure>
+      </stage>
+
+      <stage id="VS-01-06" name="Incident and risk loop" owner="R-QA">
+        <deliverable to="R-REG">Reportable incidents notified within the jurisdiction deadline</deliverable>
+        <capability ref="C-07"/>
+        <measure>Notification timeliness; recurrence of same incident type</measure>
+      </stage>
+
+      <stage id="VS-01-07" name="Billing and reimbursement" owner="R-QA">
+        <deliverable to="R-PAYER">Claims whose documentation matches authorisation</deliverable>
+        <capability ref="C-09"/>
+        <measure>Clean claim rate; denied claim reasons</measure>
+      </stage>
+
+      <stage id="VS-01-08" name="Review and outcomes" owner="R-CLIN">
+        <deliverable to="R-IND">A plan revised on evidence, not on impression</deliverable>
+        <capability ref="C-10"/>
+        <measure>Goal progress; quality-of-life indicator movement</measure>
+      </stage>
+    </valueStream>
+
+    <deliverableFlows>
+      <flow from="VS-01-01" to="VS-01-02" name="Eligibility evidence"/>
+      <flow from="VS-01-02" to="VS-01-03" name="Authorised units and service scope"/>
+      <flow from="VS-01-03" to="VS-01-04" name="Goals and task definitions"/>
+      <flow from="VS-01-04" to="VS-01-05" name="Shift assignment and task list"/>
+      <flow from="VS-01-05" to="VS-01-06" name="Incident report from the floor"/>
+      <flow from="VS-01-06" to="VS-01-07" name="Documented, reviewed service record"/>
+      <flow from="VS-01-07" to="VS-01-08" name="Delivered units and claim outcomes"/>
+      <flow from="VS-01-08" to="VS-01-03" name="Revised plan requirements"/>
+    </deliverableFlows>
+
+    <note>
+      The loop from VS-01-08 back to VS-01-03 is the point of the model: without it the
+      system is a documentation archive, not a support system. Behaviour data and
+      incident trends must be able to force a plan review.
+    </note>
+  </collaboration>
+</valueDeliveryModel>

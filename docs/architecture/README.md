@@ -1,0 +1,39 @@
+# Architecture Index
+
+> **Scope:** design-phase artifacts. Nothing here is implemented. Every regulatory claim carries a verification status in [sources.md](sources.md).
+
+## Reading order
+
+1. [ooad.md](ooad.md) — object-oriented analysis and design: actors, domain model, rule metamodel, lifecycles, components, traceability.
+2. [../compliance/regulatory-matrix.md](../compliance/regulatory-matrix.md) — regulation to requirement to rule, with verification status.
+3. [adr/](adr/) — decisions, each with the option rejected and why.
+4. [sources.md](sources.md) — where every claim came from, and what is still unverified.
+5. [../reviews/ai-handoff.md](../reviews/ai-handoff.md) — the brief given to outside reviewers (`../reviews/` also holds their responses).
+
+## Artifacts
+
+| Artifact | Path | Language / format | Status |
+|---|---|---|---|
+| Business context, value stream | [ooad.md](ooad.md#1-scope-and-decisions) | prose, Mermaid | Draft |
+| Context and use cases | [ooad.md](ooad.md#3-actors-and-use-cases) | Mermaid | Draft |
+| Domain model | [ooad.md](ooad.md#4-domain-model) | Mermaid class diagram | Draft |
+| Rule metamodel | [ooad.md](ooad.md#5-rule-base-metamodel) | class diagram, YAML | Draft |
+| Incident and plan lifecycles | [ooad.md](ooad.md#6-behaviour-models) | Mermaid state machines | Draft |
+| Component and deployment view | [ooad.md](ooad.md#7-architecture) | Mermaid | Draft |
+| Requirements and satisfy links | [../../model/sysml/idd-platform.sysml](../../model/sysml/idd-platform.sysml) | SysML v2 text | Draft, untested import |
+| Value delivery model | [../../model/vdml/idd-value-model.xml](../../model/vdml/idd-value-model.xml) | XML (illustrative, not OMG-conformant) | Draft |
+| Rule schema | [../../rules/schema/rule.schema.json](../../rules/schema/rule.schema.json) | JSON Schema 2020-12 | Validated in CI |
+| Rule set, New York | [../../rules/NY/incident.rules.yaml](../../rules/NY/incident.rules.yaml) | YAML | Example only, deadlines TBD |
+
+## Diagram conventions
+
+- Diagrams are Mermaid in Markdown, so GitHub renders them and review happens in a diff. Binary diagram files are not accepted as the source of truth.
+- DFDs are not native UML. They appear here as SysML-style context plus activity flows in [ooad.md](ooad.md#3-actors-and-use-cases); the classic bubble notation is deliberately not used, because it hides actor-system boundaries that a rule-based design depends on.
+- Every rule in `rules/` must cite a requirement ID from the SysML model and a source in [sources.md](sources.md). A rule with no citation is removed in review.
+
+## What is not modelled yet
+
+- New Jersey and Pennsylvania rule sets (folders exist, content does not).
+- FHIR profile mapping (`docs/architecture/fhir-mapping.md`, planned).
+- BPMN process models for shift, medication and claim workflows.
+- XMI exports under `model/uml/` (tool dependent, see ADR-0002).

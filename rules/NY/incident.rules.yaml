@@ -1,0 +1,129 @@
+# New York - incident rules
+#
+# STATUS: EXAMPLE / DRAFT. Every rule here is `draft` on purpose:
+#   - the reportable-incident deadline in 14 NYCRR Part 624 is NOT confirmed (open item O-02)
+#   - the OPWDD IRMA filing mechanism is undecided (open item O-05)
+# A draft rule is inert. It documents intent and is visible to compliance for review;
+# it does not run. Do not set status: active until the citation is read and the
+# agency's compliance team signs off.
+#
+# Schema: ../schema/rule.schema.json
+
+ruleset:
+  id: NY-INCIDENT
+  jurisdiction: US-NY
+  program: OPWDD-HABILITATION
+  version: 0.1.0
+  status: draft
+  effectiveFrom: "2026-12-04"
+  owner: unassigned   # must be a named regulatory owner before any rule becomes active
+  description: >
+    Incident obligations for OPWDD-funded habilitation services in New York.
+    Derived from the artifact set observed in the case study (incident capture by
+    DSPs, supervisor review, state reporting) and from the existence of Part 624
+    requirements; specific provisions are not yet read.
+
+  rules:
+    - id: NY-INC-001
+      title: Reportable incident requires QA notification
+      status: draft
+      priority: 10
+      requirements: [REQ-004]
+      sources:
+        - citation: "14 NYCRR Part 624"
+          verification: unverified
+        - citation: "14 NYCRR Part 625"
+          verification: unverified
+      trigger:
+        event: incident.submitted
+        entity: Incident
+      when:
+        expression: "incident.reportable == true"
+        description: >
+          The incident's category is in the jurisdiction's reportable set, as
+          evaluated at submission. Reportability is computed by rule, not set by
+          the reporter.
+      then:
+        - type: NotifyParty
+          target: role:QA
+          channel: in_app
+          message: "Reportable incident submitted; review and file per jurisdiction requirement."
+        - type: RaiseAlert
+          target: role:QA
+          severity: high
+          deadline: TBD
+      tests:
+        - id: T1
+          given: A DSP submits an incident classified reportable
+          expect: QA is notified in app and a high-severity alert is raised
+        - id: T2
+          given: A DSP submits an incident classified not reportable
+          expect: No QA notification and no alert
+      notes: >
+        deadline is deliberately TBD. The rule stays draft until the actual
+        notification window is confirmed from the regulation and by compliance.
+        A guessed deadline would look authoritative and be wrong.
+
+    - id: NY-INC-002
+      title: Incident narrative requires witness and immediate-action fields
+      status: draft
+      priority: 50
+      requirements: [REQ-004]
+      sources:
+        - citation: "14 NYCRR Part 624"
+          verification: unverified
+      trigger:
+        event: incident.submitted
+        entity: Incident
+      when:
+        expression: "incident.category in jurisdiction.reportableCategories"
+        description: Reportable categories require a fuller narrative than routine categories.
+      then:
+        - type: RequireField
+          target: field:immediateActionTaken
+        - type: RequireField
+          target: field:witnesses
+      tests:
+        - id: T1
+          given: A reportable incident submitted without immediate action recorded
+          expect: Submission is rejected for that field, incident retained as draft, reporter prompted
+        - id: T2
+          given: A reportable incident with all required fields present
+          expect: Submission accepted
+      notes: >
+        Rejection must never discard the report. The incident is persisted before
+        rule evaluation (NFR-03), so a missing field produces a prompt, not a loss.
+
+    - id: NY-INC-003
+      title: Reclassification to reportable opens a filing obligation
+      status: draft
+      priority: 20
+      requirements: [REQ-004]
+      sources:
+        - citation: "14 NYCRR Part 624"
+          verification: unverified
+      trigger:
+        event: incident.reclassified
+        entity: Incident
+      when:
+        expression: "incident.reportable == true && previous.reportable == false"
+        description: >
+          A supervisor can reclassify an incident upward after review. The filing
+          obligation did not exist at submission, so it is opened here.
+      then:
+        - type: NotifyParty
+          target: role:QA
+          channel: in_app
+          message: "Incident reclassified as reportable; filing obligation opened at reclassification time."
+        - type: RequireApproval
+          target: role:QA
+      tests:
+        - id: T1
+          given: A non-reportable incident is reclassified as reportable by a supervisor
+          expect: QA notified, filing obligation created with the reclassification timestamp as the reference point
+        - id: T2
+          given: A reportable incident is reclassified downward
+          expect: No new obligation; existing obligation retained for QA decision, not cancelled automatically
+      notes: >
+        A downward reclassification must not silently cancel an existing obligation.
+        Cancelling a regulatory obligation is a human decision with an audit trail.

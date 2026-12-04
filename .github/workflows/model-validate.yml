@@ -1,0 +1,86 @@
+# Model & Rules Validation
+#
+# Validates the design artifacts that carry legal weight. Runs on every push and PR
+# touching rules/, model/ or docs/architecture/, because a rule change is a change
+# to a legal obligation, not a documentation edit.
+#
+# CHECKS
+#   1. Rule sets conform to rules/schema/rule.schema.json
+#   2. Every rule cites a requirement that exists in model/sysml/idd-platform.sysml
+#   3. No active rule rests on an unverified source
+#   4. No active rule carries a placeholder deadline
+#   5. Rule IDs unique across jurisdictions; active rule sets name an owner
+#   6. VDML exchange file is well-formed XML
+#
+# This workflow is intentionally separate from ci.yml: it must pass even while the
+# application has no code, and it blocks merges on its own.
+
+name: Model & Rules Validation
+
+on:
+  pull_request:
+    paths:
+      - 'rules/**'
+      - 'model/**'
+      - 'docs/architecture/**'
+      - 'docs/compliance/**'
+      - 'scripts/validate_rules.py'
+      - '.github/workflows/model-validate.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'rules/**'
+      - 'model/**'
+      - 'docs/architecture/**'
+      - 'docs/compliance/**'
+      - 'scripts/validate_rules.py'
+      - '.github/workflows/model-validate.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Rules and models
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install validation dependencies
+        run: python3 -m pip install --quiet jsonschema pyyaml
+
+      - name: Validate rule sets against schema and traceability rules
+        run: python3 scripts/validate_rules.py
+
+      - name: Check VDML exchange file is well-formed
+        run: |
+          python3 - <<'PY'
+          import xml.dom.minidom, sys
+          path = 'model/vdml/idd-value-model.xml'
+          try:
+              xml.dom.minidom.parse(path)
+          except Exception as exc:
+              sys.exit(f'{path}: not well-formed: {exc}')
+          print(f'{path}: well-formed XML')
+          PY
+
+      - name: Confirm no real personal data markers in fixtures
+        run: |
+          # Cheap guard against pasting real incident narratives or client names into the repo.
+          # Not a substitute for review; it catches the obvious mistake.
+          if grep -rIn --exclude-dir=.git -E 'patient name:|client name:|DOB: [0-9]' . ; then
+            echo "::error::Possible real personal data. Use synthetic fixtures only."
+            exit 1
+          fi
+          echo "No obvious personal-data markers found."
