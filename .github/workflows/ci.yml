@@ -48,7 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # --- CUSTOMISE THIS SECTION FOR YOUR STACK ---
       # Example for Node.js:
@@ -92,7 +92,7 @@ jobs:
     needs: [lint]
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # --- CUSTOMISE THIS SECTION FOR YOUR STACK ---
       # Example for Node.js:
@@ -130,7 +130,7 @@ jobs:
     needs: [build]
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # --- CUSTOMISE THIS SECTION FOR YOUR STACK ---
       # Example for Node.js with coverage:
@@ -170,12 +170,12 @@ jobs:
     needs: [unit-tests]
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0  # Full history — scans all commits in the PR, not just the tip
 
       - name: Run Gitleaks
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}  # Uncomment for org-wide use
@@ -220,7 +220,7 @@ jobs:
       security-events: write  # Required to upload SARIF results to GitHub Security tab
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Detect Dockerfile
         id: dockerfile
@@ -242,11 +242,11 @@ jobs:
 
       - name: Set up Docker Buildx
         if: steps.dockerfile.outputs.present == 'true'
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Build Docker image (CI)
         if: steps.dockerfile.outputs.present == 'true'
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: .
           push: false         # Do not push — this is a PR check, not a release
@@ -274,7 +274,7 @@ jobs:
 
       - name: Upload Trivy results to GitHub Security tab
         if: steps.dockerfile.outputs.present == 'true' && always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: trivy-results.sarif
 
@@ -293,10 +293,10 @@ jobs:
     needs: [secrets-scan]
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Dependency Review
-        uses: actions/dependency-review-action@v4
+        uses: actions/dependency-review-action@v5
         with:
           fail-on-severity: high
           # To allow specific CVEs (requires Engineering Lead approval — document in PR):
@@ -336,7 +336,7 @@ jobs:
       #     - 5432:5432
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Placeholder — replace with your integration test command
         run: echo "Replace this step with your project's integration test command"
