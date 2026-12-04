@@ -58,11 +58,14 @@ The Identity Platform footnote is the reason the mobile auth design is what it i
 | Kind of input | Where |
 |---|---|
 | A design opinion, a critique, a standards review | [docs/reviews/contributions/](docs/reviews/contributions/) using [_TEMPLATE.md](docs/reviews/contributions/_TEMPLATE.md) |
+| A source, link or citation | A row in [docs/architecture/sources.md](docs/architecture/sources.md), **in the same commit** as the claim that uses it. `scripts/check_sources.py` fails CI on an unregistered URL, and it does not care that you meant to add it later |
 | A regulatory claim | [docs/compliance/regulatory-matrix.md](docs/compliance/regulatory-matrix.md) plus a row in [sources.md](docs/architecture/sources.md) with a verification label |
 | A decision that changes the design | A new ADR that supersedes an existing one; never an edit in place |
 | A schema or policy change | `db/migrations/` with a matching assertion in `db/tests/`; CI runs both against PostgreSQL 16 |
 | A testable behaviour | [docs/quality/](docs/quality/) and a requirement ID in [model/sysml/idd-platform.sysml](model/sysml/idd-platform.sysml) |
 | A rule | `rules/<state>/` with a requirement ID and a source citation — the validator enforces both |
+
+**If you add a URL anywhere in `docs/`, `rules/` or `model/`, register it in the same commit.** The register is not a bibliography; it is the audit trail for every factual claim. A link with no row fails the build, which is cheaper than a reviewer discovering three months later that nobody knows where a number came from.
 
 Contributions arrive as pull requests. Do not push to `main`, do not rewrite an ADR you disagree with, and do not add a rule whose source is `unverified` and enable it anyway; `scripts/validate_rules.py` rejects that, and the check is the point.
 
@@ -79,6 +82,7 @@ Contributions arrive as pull requests. Do not push to `main`, do not rewrite an 
 - **CS-01 to CS-09** in [cloud-services.md](docs/architecture/cloud-services.md#6-open-items): isolation on the managed instance, restore duration, silo cost, the `pg_dump`-under-RLS trap.
 - **No staging environment exists.** Terraform is fmt-clean and validates, but has never been applied, so nothing here has run against Cloud SQL. Anyone claiming otherwise is guessing.
 - **T-01 to T-04** in [ADR-0007](docs/architecture/adr/0007-tenancy-model.md): tenant claim shape, RLS test suite, silo rule pinning, whether agencies actually require physical separation.
+- **Naming clearance:** Cairn is accepted (ADR-0008) but not cleared. Knockout search in classes 9 and 42, domain, handles, and a say-it test with DSPs and families remain outstanding before any spend.
 - **Verification independence:** the author writes the design and the tests. That is a real limitation, stated in [vv-plan.md](docs/quality/vv-plan.md), not a footnote anyone should assume away.
 
 ## 7. Why this is a file and not a wiki
@@ -92,7 +96,7 @@ What replaces it:
 - **`docs/reviews/contributions/`** for outside opinions, one file per reviewer, so contributions are attributable and diffable.
 - **`docs/reviews/synthesis.md`** for what the author did with them.
 
-If a wiki is ever wanted, it should be a thin landing page pointing at `docs/`, never a second copy of the truth.
+If a wiki is ever wanted, it should be a thin landing page pointing at `docs/`, never a second copy of the truth. **The GitHub wiki feature is disabled on this repository**, not merely discouraged: the decision is enforced in settings, so nobody can start one by accident. Discussions are off for the same reason.
 
 ## 8. House style
 

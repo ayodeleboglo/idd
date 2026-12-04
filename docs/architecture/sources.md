@@ -10,6 +10,8 @@
 
 Last reviewed: 2026-12-04. This register is maintained alongside changes to `rules/`.
 
+**The rule.** Any URL that appears in `docs/`, `rules/` or `model/` must have a row here **in the same commit**. A claim without a row is an opinion with a hyperlink. `scripts/check_sources.py` enforces this in CI; it fails on an unregistered URL rather than trusting good intentions. If a source is read but supports nothing in the repository, it does not belong here either.
+
 ---
 
 ## 1. Case study
@@ -119,6 +121,16 @@ No rule set may be written for PA until these are read.
 | S63a | [Google Cloud HIPAA covered services terms](https://cloud.google.com/terms/secops/hipaacoveredservices) | Footnote 22 on Identity Platform: no PHI in attributes, custom claims, display names or photo URLs; no PHI from federated IdPs; no anonymous accounts; do not use Identity Platform client SDKs when interacting with, managing or storing PHI | `verified` — quoted from Google's own text |
 | S64 | [Cloud SQL pricing](https://developers.google.com/sql/pricing) with [worked smallest-instance costs](https://exodus.elim.io/blog/cloud-sql-smallest-instances-and-what-they-cost) | Cost model in [cloud-services.md](cloud-services.md); shared-core instances are outside the SLA | Read 2026-12-04; list prices, no quote |
 | S65 | [Third-party issue tracker report](https://github.com/markgoho/doula-cloud/issues/30) that Firebase Authentication is absent from the BAA covered list | Pointed at a real gap before it was confirmed; now superseded by direct inspection of S63 | `verified` by S63 — the secondary source was right, and is retained only as provenance |
+| S66 | [Therap IDD pages](https://www.therapservices.net/communities/idd/) | Category audit for naming: vendor positions itself on person-centred planning, health, billing; pages are titled "IDD software", brands are not | Read 2026-12-04, commercial bias applies |
+| S67 | [SETWorks](https://set-works.com/) | Category audit: broad disability-services platform, state-configurable documentation | Read 2026-12-04, commercial bias applies |
+| S68 | [Kibu](https://kibu.com/blog/how-to-choose-the-right-idd-platform) | Category audit: modern competitor positioning and comparison framing | Read 2026-12-04, commercial bias applies |
+| S69 | [Statewise](https://statewise.com/idd-ehr) | Category audit: keyword-led page titles ("IDD EHR"), descriptive brand | Read 2026-12-04, commercial bias applies |
+| S70 | [Foothold Technology](https://footholdtechnology.com/developmental-disabilities-software/) | Category audit: configurable human-services EHR, national | Read 2026-12-04, commercial bias applies |
+| S71 | [iCareManager](https://www.icaremanager.com/) | Category audit: residential and day-hab workflows | Read 2026-12-04, commercial bias applies |
+| S72 | [StoriiCare](https://storiicare.com/who-we-serve/idd-software) | Category audit: I/DD EHR with waiver billing | Read 2026-12-04, commercial bias applies |
+| S73 | [OutcomeGrid](https://outcomegrid.com/solutions/disability-services) | Category audit: ISP goal tracking and outcome documentation | Read 2026-12-04, commercial bias applies |
+| S74 | [ShiftCare](https://shiftcare.com/us/solutions/idd-software) | Category audit: scheduling, EVV and audit-readiness positioning | Read 2026-12-04, commercial bias applies |
+| S75 | [Core Solutions Cx360](https://www.coresolutionsinc.com/idd-ehr-software) | Category audit: enterprise behavioural-health and IDD EHR | Read 2026-12-04, commercial bias applies |
 
 Commercial sources are recorded because they describe real constraints (for example that EVV data should flow into the note and the claim without re-entry), not because they validate the design.
 

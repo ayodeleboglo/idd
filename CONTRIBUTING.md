@@ -160,7 +160,7 @@ Review input is welcome before any code exists, and it is recorded in the reposi
 1. Read [`docs/reviews/ai-handoff.md`](docs/reviews/ai-handoff.md) first — it states what is under review and what is already decided.
 2. Copy [`docs/reviews/contributions/_TEMPLATE.md`](docs/reviews/contributions/_TEMPLATE.md) to `docs/reviews/contributions/YYYY-MM-<reviewer>.md`.
 3. Fill every section. `Files actually read:` is mandatory: a review of a file you could not open is not a review.
-4. Label factual claims `verified`, `plausible` or `unsourced`, and cite regulations with a URL.
+4. Label factual claims `verified`, `plausible` or `unsourced`, and cite regulations with a URL. Register every URL in [docs/architecture/sources.md](docs/architecture/sources.md) in the same commit; CI checks it.
 5. Open a PR, or paste the file into an issue and the owner commits it unmodified with attribution.
 
 Constraints that apply to review contributions:

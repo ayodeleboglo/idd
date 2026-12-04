@@ -63,6 +63,9 @@ jobs:
       - name: Validate rule sets against schema and traceability rules
         run: python3 scripts/validate_rules.py
 
+      - name: Confirm every source URL is registered
+        run: python3 scripts/check_sources.py
+
       - name: Check VDML exchange file is well-formed
         run: |
           python3 - <<'PY'

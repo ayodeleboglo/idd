@@ -57,6 +57,7 @@ These are decided. Challenge them explicitly and say what you would replace them
 
 - **Challenge, do not ratify.** Agreement adds nothing; the design has already been reviewed internally.
 - **Do not edit another reviewer's section**, and do not rewrite the design files. Respond in your own section, or in your own file under `docs/reviews/`.
+- **Register every source.** A URL in any document needs a row in [`sources.md`](../architecture/sources.md), added in the same commit. CI enforces this by script, not by trust; a review that adds links without rows will fail the build.
 - **Mark every factual claim.** Label `verified (source read)`, `plausible`, or `unsourced`. Never present an unsourced regulatory claim as settled.
 - **Cite.** If you assert a regulation or standard, give the citation and URL.
 - **Say what you could not verify.** An honest gap is more useful than a confident guess.

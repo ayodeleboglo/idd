@@ -242,6 +242,64 @@ package IDDSupportPlatform {
         attribute priority : String = "high";
     }
 
+    requirement def ScopedConsent {
+        doc /*
+         * REQ-013 — Consent is a scoped grant, not a flag.
+         *
+         * The system shall:
+         *   G-1  record a grant against one scope (goal, treatment, support activity,
+         *        data sharing or restriction), never a global "consented" boolean;
+         *   G-2  record the granter kind (self, guardian, committee, court, emergency),
+         *        the basis asserted, and the effective dates;
+         *   G-3  require a reference to inspectable evidence when the granter is not
+         *        the person, because a third party's authority is the record an
+         *        inspection asks for;
+         *   G-4  record the person's assent separately, including ABSENT and REFUSED,
+         *        and never overwrite a refusal with a consent;
+         *   G-5  treat withdrawal as a transition that preserves the grant's history,
+         *        never a deletion;
+         *   G-6  never infer authority from a relationship, and never determine
+         *        capacity. Capacity is a clinical or legal determination.
+         */
+        attribute id : String = "REQ-013";
+        attribute source : String = "S40 CRPD Art. 12; S12 HCBS Settings Rule; design decision (stakeholders.md)";
+        attribute verification : String = "test (C-01..C-12), design review";
+        attribute priority : String = "high";
+    }
+
+    requirement def AuthorityDomainConfiguration {
+        doc /* REQ-014 — Which decision domains a guardian, committee or court may
+               decide is a property of the jurisdiction, held in the rule sets
+               (ADR-0001, ADR-0003), never an enum or an if-statement in code.
+               The system records who asserted what, on what basis. */
+        attribute id : String = "REQ-014";
+        attribute source : String = "S12 HCBS Settings Rule; ADR-0001; ADR-0003";
+        attribute verification : String = "demonstration (fourth jurisdiction), rule tests";
+        attribute priority : String = "medium";
+    }
+
+    requirement def FacilitiesAccessIsolation {
+        doc /* REQ-015 — Staff whose work is the physical home (maintenance,
+               housekeeping) access work orders and location data only. They see no
+               support plan, no consent record, no incident narrative and no clinical
+               record, and their access is limited to the locations they serve.
+               Minimum necessary is a benchmark here, not a compliance claim. */
+        attribute id : String = "REQ-015";
+        attribute source : String = "S10 minimum necessary (benchmark); stakeholders.md S-09, S-10, S-30";
+        attribute verification : String = "test (role and scope tests), design review";
+        attribute priority : String = "high";
+    }
+
+    requirement def HomeAndWorkOrder {
+        doc /* REQ-016 — The system records homes as places and work orders raised
+               against them, so an incident can name a location and facilities work
+               can be tracked without granting access to care records. */
+        attribute id : String = "REQ-016";
+        attribute source : String = "Design decision; no external obligation asserted";
+        attribute verification : String = "test";
+        attribute priority : String = "medium";
+    }
+
     // ---------------------------------------------------------------------
     // Requirement usages and satisfy links
     // ---------------------------------------------------------------------
@@ -258,6 +316,10 @@ package IDDSupportPlatform {
     requirement outcomeRollup : OutcomeRollup;
     requirement healthDataAlignment : HealthDataAlignment;
     requirement jurisdictionExtensibility : JurisdictionExtensibility;
+    requirement scopedConsent : ScopedConsent;
+    requirement authorityDomainConfiguration : AuthorityDomainConfiguration;
+    requirement facilitiesAccessIsolation : FacilitiesAccessIsolation;
+    requirement homeAndWorkOrder : HomeAndWorkOrder;
 
     part platform : Platform {
         satisfy personRecord;
@@ -272,6 +334,10 @@ package IDDSupportPlatform {
         satisfy outcomeRollup;
         satisfy healthDataAlignment;
         satisfy jurisdictionExtensibility;
+        satisfy scopedConsent;
+        satisfy authorityDomainConfiguration;
+        satisfy facilitiesAccessIsolation;
+        satisfy homeAndWorkOrder;
     }
 
     // ---------------------------------------------------------------------

@@ -21,7 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `docs/product/naming.md`: category audit, weighted criteria, scored shortlist, recommendation (Cairn, runner-up Probity, fallback Attesta) and the clearance steps that must happen before any spend
+- **ADR-0008: the product is Cairn.** Brand accepted; repository slug stays `idd`; "IDD" remains a keyword, never the brand. Adoption is conditional on a knockout search in classes 9 and 42 before external use
+- `scripts/check_sources.py` and a CI step: any URL in `docs/`, `rules/` or `model/` without a row in the source register fails the build
+- Source rows S66..S75 for the vendor category audit behind the naming study
+- SysML requirements REQ-013 (scoped consent), REQ-014 (authority domain configuration), REQ-015 (facilities access isolation), REQ-016 (home and work order), with satisfy links, matrix rows and INV-13/14
+- `docs/architecture/stakeholders.md`: category audit, weighted criteria, scored shortlist, recommendation (Cairn, runner-up Probity, fallback Attesta) and the clearance steps that must happen before any spend
 - `db/migrations/0003_consent_grant.sql` and `db/tests/rls_consent_grant.sql` (C-01..C-12): scoped grants with write-once scope, immutable basis, forward-only status, withdrawal kept, guardian grants requiring evidence, and the deliberate allowance for consent recorded over a refusal. Executed locally and in CI
 - `docs/architecture/stakeholders.md`: thirty-six stakeholder roles with what each gives, needs and is missing; ranked gap list; and a consent model separating relationship, authority and assent
 - `ConsentGrant` in the domain model — scoped grants per goal, treatment, activity, restriction or sharing, with `assent` recorded even when absent or refused
@@ -63,6 +67,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The GitHub wiki and Discussions features are disabled on the repository; docs stay in `docs/`, reviewed like code
+- `docs/architecture/ooad-l4.md` now states that migrations are the source of truth and that its DDL is the design view
 - `cloud-services.md` gains a nine-item open list (CS-01 to CS-09) covering isolation on the managed instance, restore duration, silo cost and `pg_dump` under forced RLS
 - **Corrected:** the claim that `pg_dump` silently exports zero rows under forced RLS was wrong. Measured: the default dump fails loudly; `--enable-row-security` exits 0 and exports zero rows silently. CS-05, restore-rehearsal §5.6 and `db/README.md` now carry the measurement
 - Restore rehearsal gains a local procedural dry run (1 second on a 5-row dataset, RLS and policies intact) explicitly labelled as not the Cloud SQL rehearsal

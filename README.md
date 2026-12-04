@@ -1,6 +1,8 @@
-# IDD Support Platform
+# Cairn
 
-A person-centered support platform for agencies serving people with intellectual and developmental disabilities (IDD): plans, shift-level task delivery, documentation, incident capture and regulatory reporting.
+Cairn is a person-centered support platform for agencies serving people with intellectual and developmental disabilities: plans, shift-level task delivery, documentation, scoped consent, incident capture and regulatory reporting.
+
+**Repository name:** `idd` is the working slug, not the brand. See [ADR-0008](docs/architecture/adr/0008-product-name.md) and [the naming study](docs/product/naming.md).
 
 [![CI](https://github.com/ayodeleboglo/idd/actions/workflows/ci.yml/badge.svg)](https://github.com/ayodeleboglo/idd/actions/workflows/ci.yml)
 [![Security Scan](https://github.com/ayodeleboglo/idd/actions/workflows/security.yml/badge.svg)](https://github.com/ayodeleboglo/idd/actions/workflows/security.yml)

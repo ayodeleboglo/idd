@@ -22,6 +22,8 @@ An invariant is only real if something enforces it. The "enforced by" column is 
 | INV-10 | An `Approval` records a basis (own consent, supported decision, guardian, committee) | `approval.basis NOT NULL` | Consent asserted without a basis |
 | INV-11 | A `TaskInstance` belongs to the shift's tenant and the plan version that generated it | Composite FK `(tenant_id, plan_version_id)` | Checklist item from a superseded plan |
 | INV-12 | Every tenant-owned table has `FORCE ROW LEVEL SECURITY` | Schema conformance test L0 ([tenancy-isolation-tests.md](../quality/tenancy-isolation-tests.md)) | Owner bypasses isolation |
+| INV-13 | A consent grant's subject, scope and basis never change after insert; a change of mind is a new grant or a withdrawal | `guard_consent_grant()` raises; `updated_at` bumped | IN PLACE EDIT; a rewrite of history |
+| INV-14 | A third party's `GRANTED` consent carries inspectable evidence; self-consent does not need a form | `guard_consent_grant()` raises when `granter_kind <> 'SELF'` and `evidence_ref` is null | Guardian authority with nothing behind it |
 
 ## 2. Operations
 
@@ -65,6 +67,8 @@ Signatures are language-neutral on purpose; the Python implementation should kee
 ## 3. Physical schema
 
 PostgreSQL 16. Every tenant-owned table carries `tenant_id`, RLS enabled and forced ([ADR-0007](adr/0007-tenancy-model.md)). Six core tables are specified in full; the pattern applies to all nineteen entities.
+
+**The migrations are the source of truth, not this section.** `db/migrations/0002` and `0003` have been executed and tested; the DDL below is the design view and may drift. Where they disagree, the migration wins and this section gets fixed. `consent_grant` (0003) is deliberately not duplicated here.
 
 ```sql
 CREATE TABLE tenant (

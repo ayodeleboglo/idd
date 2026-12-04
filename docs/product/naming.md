@@ -1,6 +1,6 @@
 # Naming
 
-> **Status:** recommendation, not a decision. Nothing here has been cleared by a trademark search or a registrar. Every clearance claim in this file is `not researched`, and buying anything before that is spending money on a guess.
+> **Status:** accepted 2026-12-04 ([ADR-0008](../architecture/adr/0008-product-name.md)): the product is Cairn. Nothing here has been cleared by a trademark search or a registrar; every clearance claim in this file is `not researched`, and buying anything before that is spending money on a guess.
 
 ## 1. Why "idd" is the wrong name, and the right keyword
 

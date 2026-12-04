@@ -20,6 +20,10 @@
 | REQ-010 | Incidents are classified against the jurisdiction's level set, and each level carries its own reporting deadline computed from that jurisdiction's stated clock | Test + rule tests |
 | REQ-011 | Notifications fan out per jurisdiction and per level, including guardian notification within the timeframe the jurisdiction sets, with delivery attempt evidence retained | Test |
 | REQ-012 | Regulatory filing is channel-specific (per-jurisdiction adapter), records the channel used and the reference returned, and never silently drops a failed filing | Test + integration test |
+| REQ-013 | Consent is a scoped grant per goal, treatment, activity, sharing or restriction, with granter kind, basis, dates, evidence for third-party grants, and assent recorded even when refused | Test (C-01..C-12) + design review |
+| REQ-014 | Which domains a guardian or committee may decide is jurisdiction configuration, never code; relationship never implies authority | Demonstration + rule tests |
+| REQ-015 | Facilities and housekeeping staff access work orders and locations only, never plans, consent records or incident narratives | Test (role and scope) |
+| REQ-016 | Homes are recorded as places and work orders raised against them, so incidents can name a location without exposing care records | Test |
 
 ## Matrix
 
@@ -35,7 +39,10 @@
 | S23 14 NYCRR Part 636 | Person-centred Life Plan integration | REQ-003 | Plan families, Approval, care-manager exchange | Plan approval rules (planned) | Version gate tests | Identified, unread |
 | S24 OPWDD IRMA | Filing target, updates until closure | REQ-004 | Filing adapter, assisted entry vs API undecided | NY-INC-003 (planned) | — | Unverified; API availability unknown |
 | S12 HCBS Settings Rule | Rights, choice, documented modifications with justification | REQ-001, REQ-002 | Goal, consent status, SupportRelationship | Rights modification rule (planned) | Consent capture | Identified, provision not pinpointed |
-| S40 CRPD Art. 12 | Supported decision-making, safeguards | REQ-002 | `SupportRelationship`, `Approval.basis` | — | Design review | Identified |
+| S40 CRPD Art. 12 | Supported decision-making, safeguards | REQ-002, REQ-013 | `SupportRelationship`, `ConsentGrant`, assent record | — | Design review, C-tests | Identified |
+| S40 CRPD Art. 12 | Authority is scoped, not global; capacity is not inferred | REQ-013, REQ-014 | `ConsentGrant.scope_type`, rule-set domain matrix | — | C-06, C-08 | Identified; domain matrix unverified per jurisdiction |
+| S10 HIPAA Security Rule | Minimum necessary — non-clinical staff need the home, not the person | REQ-015 | `Home`, `WorkOrder`, location-scoped role | — | Role isolation tests (not yet written) | Identified, benchmark |
+| Design decision | A home is a place where incidents happen; facilities work must not need care records | REQ-016 | `Home`, `WorkOrder` | — | Not yet written | Design only, no external obligation claimed |
 | S40 CRPD Art. 19 | Community living, choice of setting | REQ-001 | Activity schedule, service binding | — | Design review | Identified |
 | S41 CQL POM | Outcome measurement framework | REQ-007 | `OutcomeIndicator` | — | Roll-up test | Identified |
 | S42 Schalock / Verdugo | Eight quality-of-life domains | REQ-007 | Outcome framework selection | — | Framework mapping | Unverified |
