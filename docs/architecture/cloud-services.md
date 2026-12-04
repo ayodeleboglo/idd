@@ -50,6 +50,24 @@ The mobile constraint that actually shapes the cloud bill is offline sync: an in
 | Budget guardrails | Billing budgets and alerts | Set before the first real user |
 | IaC | Terraform | Environments reproducible; a hand-built console project is an audit finding waiting to happen |
 
+### 2.4 What is verified, and what is only written
+
+A service list is cheap; evidence is not. This table separates the two, because "we designed it" and "it works" are different claims and the gap between them is where pilots fail.
+
+| Item | Status | Evidence |
+|---|---|---|
+| Terraform module and both environments parse and validate | **Verified 2026-12-04** | `terraform validate` against provider `hashicorp/google` 8.12.0, `terraform fmt -check -recursive` clean, for `envs/staging` and `envs/production` |
+| Provider schema assumptions | **Verified by failure, twice** | The first draft put `edition` at instance level and `retained_backups` inside `backup_configuration`; provider 8.x moved both. `validate` caught them before any apply. Had this been trusted from memory, the first `apply` would have failed |
+| Terraform applied | **Not done** | No credentials, no project, no `plan`. The module describes infrastructure that does not exist |
+| CI enforcement of the above | **In place** | [`.github/workflows/terraform.yml`](../../.github/workflows/terraform.yml): format and validate per environment, no credentials. Deliberately **not** a plan gate, because a plan needs workload identity federation that does not exist yet |
+| Tenant isolation test specification | **Written, not executed** | [tenancy-isolation-tests.md](../quality/tenancy-isolation-tests.md): six levels from schema conformance to canary scanning; no suite exists to run |
+| Row-level security enforced | **Designed, not enforced** | Policies and triggers are specified in [ooad-l4.md](ooad-l4.md); migrations do not exist |
+| Restore procedure | **Written, not rehearsed** | [restore-rehearsal.md](../quality/restore-rehearsal.md): ten verification checks including RLS survival, which a green restore command does not prove |
+| Identity Platform BAA coverage and constraints | **Verified 2026-12-04** | Google's covered list plus footnote 22 (S63, S63a) |
+| Cloud Run per-request pricing | **Unverified** | Structural cost is low at pilot scale; no number quoted |
+
+The pattern worth noticing: three of the four items above that are "written, not executed" are the ones a founder is most tempted to describe as done. They are listed here so that no one, including an AI reviewer, mistakes a specification for a working system.
+
 ## 3. Cost-benefit by stage
 
 Prices below are Cloud SQL list prices and are the dominant fixed cost. Worked examples: `db-f1-micro` at $0.0105/hour is about **$7.67/month**, roughly **$9.37** with 10 GiB of SSD; `db-g1-small` at $0.035/hour is about **$25.55/month**; the smallest dedicated-core instance (1 vCPU, 3.75 GiB) is about **$51/month**; HA roughly doubles the instance charge ([Cloud SQL pricing](https://developers.google.com/sql/pricing), [worked examples](https://exodus.elim.io/blog/cloud-sql-smallest-instances-and-what-they-cost)). SSD storage is about $0.17/GiB-month and internet egress about $0.19/GiB.
@@ -59,7 +77,7 @@ Critically: shared-core instances are **not covered by the SLA**, and Google's o
 | Stage | Data | Shape | Approximate monthly | What it buys |
 |---|---|---|---|---|
 | **0 — Prototype** | Synthetic | Cloud Run scale-to-zero, one `db-f1-micro`, one bucket, no HA | Single-digit to low tens of dollars | Learning, demos, UI prototypes. Zero PHI |
-| **1 — First pilot (1 agency)** | Real PHI | Cloud Run, smallest **dedicated-core** Cloud SQL with backups and PITR, single zone, Identity Platform, KMS, logging with exclusions | Order of **$100-150** plus egress and any notification vendor | A defensible single-agency pilot under a BAA |
+| **1 — First pilot (1 agency)** | Real PHI | Cloud Run, smallest **dedicated-core** Cloud SQL with backups and PITR, single zone, Identity Platform, KMS, logging with exclusions | Order of **$100-150** plus egress and any notification vendor | A defensible single-agency pilot under a BAA. Gated by a successful [restore rehearsal](../quality/restore-rehearsal.md) and a green [isolation suite](../quality/tenancy-isolation-tests.md) |
 | **2 — Production (a few agencies)** | Real PHI | Same plus HA, read replica if reporting hurts, WAF/Cloud Armor, staging environment | Order of **$250-450** | Availability expectation, rollback, staged rule changes |
 | **3 — Growth** | Real PHI | Silo databases for tenants that require them, BigQuery for analytics, observability spend | Scales with tenants | Contractual isolation, product analytics |
 

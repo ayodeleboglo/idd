@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `docs/architecture/enterprise-architecture.md`: explicit L1-L4 decomposition — ecosystem obligations, eighteen capabilities, value stream stage economics, twelve processes with owners and clocks, and task-level models for incident capture, plan approval, shift execution, classification/filing and intake
+- `docs/architecture/ooad-l4.md`: twelve invariants with their enforcement mechanism, aggregate operations, physical schema with composite tenant foreign keys, append-only and immutability triggers, API contracts, error taxonomy, outbox events and transition-level state machine
+- VDML extended to activity level: twenty activities with actors, triggers, inputs, outputs and rule references, five exchanges, six defined measures, and two supporting collaborations (jurisdiction extension, agency onboarding)
+- ADR-0007 gains the silo exception in detail: qualification criteria, what changes and what does not, provisioning sequence, cost to the product, and a rehearsed exit path
+- `docs/quality/restore-rehearsal.md`: staging Cloud SQL drill with baseline capture, isolated restore, ten verification checks including RLS and trigger survival, PITR variant, silo variant, schedule and evidence record
 - `AGENTS.md`: orientation for AI assistants and outside contributors — closed decisions, dated verified facts, forbidden claims, contribution routes, and why the project does not use a GitHub wiki
 - `docs/quality/tenancy-isolation-tests.md`: tenant isolation test specification with a twelve-item threat model, six test levels (schema conformance through adversarial canary scanning), fixtures, exit criteria and anti-patterns
 - `infra/terraform/`: Cloud SQL module plus staging and production environments — private IP only, TLS enforced, PITR, deletion protection, capped disk autoresize, audit flags
@@ -49,6 +54,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `cloud-services.md` gains §2.4 separating verified from merely written claims, including Terraform validation results and the absence of any apply
+- ooad §7 and the architecture index now point down to L4 rather than implying the component view is the bottom
 - ADR-0006 H-01 and H-02 resolved; Identity Platform constraints recorded as binding rather than assumed
 - ADR-0006 corrected: a BAA is account-level over listed products, not simply unavailable on free tiers; the no-PHI-on-free-tier rule is retained for four independent reasons (no SLA, quota suspension, uncovered neighbours, unreviewed logging)
 - README documents the quality set, review intake and the prototype-hosting boundary

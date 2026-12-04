@@ -10,7 +10,7 @@
 
   See docs/architecture/adr/0002-sysml-v2-text-as-source.md
 -->
-<valueDeliveryModel name="IDDSupportPlatform" version="0.1.0" status="illustrative">
+<valueDeliveryModel name="IDDSupportPlatform" version="0.2.0" status="illustrative">
 
   <purpose>
     Explain who receives what value at each stage of support delivery, so that
@@ -133,6 +133,234 @@
       <flow from="VS-01-07" to="VS-01-08" name="Delivered units and claim outcomes"/>
       <flow from="VS-01-08" to="VS-01-03" name="Revised plan requirements"/>
     </deliverableFlows>
+
+
+    <!--
+      L4 ACTIVITY DETAIL
+
+      The stages above say where value is created. These activities say how, with
+      which actor, trigger, inputs, outputs and rule references. This is the level
+      at which a designer can argue about a screen, a queue or a deadline, and the
+      level at which the enterprise model stops being a diagram.
+    -->
+    <activityModel>
+      <activity id="A-01-01" stage="VS-01-01" name="Register referral" actor="R-SUP" trigger="Referral received">
+        <input>Referral document, funder and service code</input>
+        <output>Referral record with source and received_at</output>
+        <capability ref="C-01"/>
+        <measure>Referral registered within one business day</measure>
+      </activity>
+      <activity id="A-01-02" stage="VS-01-01" name="Verify authorisation" actor="R-QA" trigger="Referral registered">
+        <input>Service authorisation, units, dates</input>
+        <output>Authorisation record; intake may proceed or is blocked with a reason</output>
+        <capability ref="C-09"/>
+      </activity>
+      <activity id="A-01-03" stage="VS-01-01" name="Create person record" actor="R-SUP" trigger="Authorisation verified">
+        <input>Minimum demographic and communication data</input>
+        <output>Person, jurisdiction binding, consent basis</output>
+        <capability ref="C-01"/>
+        <ruleRef>REQ-001</ruleRef>
+        <ruleRef>REQ-009</ruleRef>
+      </activity>
+
+      <activity id="A-03-01" stage="VS-01-03" name="Draft goals and measures" actor="R-CLIN" trigger="Assessment available or review due">
+        <input>Assessment, behaviour data, person's stated preferences</input>
+        <output>Goals with measures and baselines</output>
+        <capability ref="C-02"/>
+        <ruleRef>REQ-007</ruleRef>
+      </activity>
+      <activity id="A-03-02" stage="VS-01-03" name="Translate goals into tasks" actor="R-CLIN" trigger="Goals agreed">
+        <input>Goals, support hours, environment constraints</input>
+        <output>Task definitions with frequency and time windows</output>
+        <capability ref="C-02"/>
+        <ruleRef>REQ-003</ruleRef>
+      </activity>
+      <activity id="A-03-03" stage="VS-01-03" name="Record consent basis and approve" actor="R-SUP" trigger="Draft complete">
+        <input>Draft version, support relationships, approver authority</input>
+        <output>Approval with basis; version in force from a stated date</output>
+        <capability ref="C-02"/>
+        <ruleRef>REQ-002</ruleRef>
+        <ruleRef>REQ-003</ruleRef>
+      </activity>
+      <activity id="A-03-04" stage="VS-01-03" name="Project tasks to future shifts" actor="system" trigger="Version approved">
+        <input>Approved task definitions, roster</input>
+        <output>Task instances per shift; superseded instances withdrawn</output>
+        <capability ref="C-04"/>
+      </activity>
+
+      <activity id="A-04-01" stage="VS-01-04" name="Build schedule" actor="R-SUP" trigger="Plan in force">
+        <input>Task demand, staff availability, competency records</input>
+        <output>Shifts with named staff and task lists</output>
+        <capability ref="C-03"/>
+        <ruleRef>REQ-005</ruleRef>
+      </activity>
+      <activity id="A-04-02" stage="VS-01-04" name="Confirm competency before assignment" actor="R-SUP" trigger="Shift assignment">
+        <input>Restricted task list, training and supervision records</input>
+        <output>Assignment permitted or blocked with reason</output>
+        <capability ref="C-03"/>
+        <ruleRef>REQ-005</ruleRef>
+      </activity>
+
+      <activity id="A-05-01" stage="VS-01-05" name="Open shift and read context" actor="R-DSP" trigger="Shift start">
+        <input>Shift, person, current plan version</input>
+        <output>Shift acknowledged; allergy and diet orders visible before food</output>
+        <capability ref="C-05"/>
+        <ruleRef>REQ-008</ruleRef>
+      </activity>
+      <activity id="A-05-02" stage="VS-01-05" name="Complete tasks and record exceptions" actor="R-DSP" trigger="Task due">
+        <input>Task instance, task instruction</input>
+        <output>Outcome, optional note, exception flag</output>
+        <capability ref="C-04"/>
+      </activity>
+      <activity id="A-05-03" stage="VS-01-05" name="Record behaviour data" actor="R-DSP" trigger="Observation against a definition">
+        <input>Behaviour definition, count or duration, time</input>
+        <output>Data point attributable to a definition and plan version</output>
+        <capability ref="C-06"/>
+        <ruleRef>REQ-007</ruleRef>
+      </activity>
+      <activity id="A-05-04" stage="VS-01-05" name="Write shift note" actor="R-DSP" trigger="Shift end">
+        <input>Shift events, tasks, exceptions</input>
+        <output>Note authored offline-capable, synced with idempotency</output>
+        <capability ref="C-05"/>
+        <ruleRef>REQ-004</ruleRef>
+      </activity>
+
+      <activity id="A-06-01" stage="VS-01-06" name="Capture incident" actor="R-DSP" trigger="Incident observed">
+        <input>Category, narrative, flags, time, location</input>
+        <output>Incident persisted before evaluation</output>
+        <capability ref="C-07"/>
+        <ruleRef>REQ-004</ruleRef>
+        <ruleRef>REQ-010</ruleRef>
+      </activity>
+      <activity id="A-06-02" stage="VS-01-06" name="Classify and compute obligations" actor="R-SUP" trigger="Incident submitted">
+        <input>Incident, jurisdiction rule set version</input>
+        <output>Level, obligations with due times, reportable flag</output>
+        <capability ref="C-07"/>
+        <ruleRef>REQ-010</ruleRef>
+        <ruleRef>REQ-011</ruleRef>
+      </activity>
+      <activity id="A-06-03" stage="VS-01-06" name="Notify guardian and hotline" actor="R-SUP" trigger="Obligation due">
+        <input>Obligation, contact route, time</input>
+        <output>Notification record with who, when, method</output>
+        <capability ref="C-07"/>
+        <ruleRef>REQ-011</ruleRef>
+      </activity>
+      <activity id="A-06-04" stage="VS-01-06" name="File with regulator" actor="R-QA" trigger="Review complete">
+        <input>Reviewed incident, channel, reference</input>
+        <output>Filing record and confirmation; rejection path</output>
+        <capability ref="C-07"/>
+        <ruleRef>REQ-012</ruleRef>
+      </activity>
+
+      <activity id="A-07-01" stage="VS-01-07" name="Reconcile delivered units" actor="R-QA" trigger="Shift closed">
+        <input>Completed tasks, notes, authorisation</input>
+        <output>Billable service record; exceptions for review</output>
+        <capability ref="C-09"/>
+      </activity>
+
+      <activity id="A-08-01" stage="VS-01-08" name="Review outcomes and decide" actor="R-CLIN" trigger="Review date or trend trigger">
+        <input>Goal measures, behaviour data, incident trend</input>
+        <output>Decision to continue, revise or withdraw; new draft version</output>
+        <capability ref="C-10"/>
+        <ruleRef>REQ-007</ruleRef>
+      </activity>
+    </activityModel>
+
+    <!--
+      EXCHANGES
+
+      A value proposition is only credible if something is exchanged for it. This
+      section makes the trade explicit, including what the agency receives in
+      return for its obligations. VDML calls these exchanges; in practice they are
+      the reason a customer signs.
+    -->
+    <exchanges>
+      <exchange id="X-01" from="R-IND" to="R-DSP" name="Consent and direction">
+        <gives>Consent, preferences, correction when support is wrong</gives>
+        <receives>Support delivered as agreed; choice preserved</receives>
+      </exchange>
+      <exchange id="X-02" from="R-DSP" to="Agency" name="Documented support">
+        <gives>Contemporaneous notes, task outcomes, incident reports</gives>
+        <receives>Clarity at shift start; documentation that fits the shift</receives>
+      </exchange>
+      <exchange id="X-03" from="Agency" to="R-REG" name="Regulatory evidence">
+        <gives>Timely reports, plan records, audit trail</gives>
+        <receives>Licence to operate; findings that can be remediated</receives>
+      </exchange>
+      <exchange id="X-04" from="R-PAYER" to="Agency" name="Reimbursement">
+        <gives>Payment for authorised, documented units</gives>
+        <receives>Evidence that service matched authorisation</receives>
+      </exchange>
+      <exchange id="X-05" from="R-CLIN" to="R-DSP" name="Clinical direction">
+        <gives>Plans, operational definitions, supervision</gives>
+        <receives>Behaviour data that tests the plan</receives>
+      </exchange>
+    </exchanges>
+
+    <!--
+      MEASURES
+
+      Defined so that "improved outcomes" is not a slogan. Each measure names its
+      denominator and its source; a measure without both is decoration.
+    -->
+    <measures>
+      <measure id="M-01" name="Documentation completeness">
+        <definition>Completed required tasks divided by required tasks per shift</definition>
+        <source>task_instance, shift</source>
+        <target>At or above the agency's baseline by the third full month</target>
+      </measure>
+      <measure id="M-02" name="Time to document">
+        <definition>Median minutes from shift end to note submitted</definition>
+        <source>note.authored_at, shift.end</source>
+        <target>Under ten minutes, measured in a DSP walkthrough before pilot</target>
+      </measure>
+      <measure id="M-03" name="Incident notification timeliness">
+        <definition>Obligations met before due_at divided by obligations due</definition>
+        <source>notification_task, regulatory_filing</source>
+        <target>100 percent for statutory obligations; anything less is an incident in itself</target>
+      </measure>
+      <measure id="M-04" name="Plan currency at shift start">
+        <definition>Shifts whose task list derives from the in-force plan version divided by shifts started</definition>
+        <source>plan_version.status, task_instance</source>
+        <target>100 percent by construction, verified by test</target>
+      </measure>
+      <measure id="M-05" name="Clean claim rate">
+        <definition>Accepted claims divided by submitted claims</definition>
+        <source>claim, later phase</source>
+        <target>Not modelled until P-07 is researched</target>
+      </measure>
+      <measure id="M-06" name="Jurisdiction onboarding effort">
+        <definition>Person-days from contract to first configured rule set in production</definition>
+        <source>delivery log</source>
+        <target>The fourth jurisdiction by configuration only, per ADR-0003</target>
+      </measure>
+    </measures>
+
+    <!--
+      SUPPORTING COLLABORATIONS
+
+      Two value streams are easy to forget because they serve the agency rather
+      than the person: extending to a new jurisdiction, and onboarding a new
+      agency. Both are product work, not implementation detail.
+    -->
+    <supportingCollaborations>
+      <collaboration id="VS-02" name="Jurisdiction extension">
+        <participant role="R-QA">Owns the legal reading and signs the rule set</participant>
+        <participant role="Product">Configures categories, obligations and filing channels</participant>
+        <activity name="Research obligations" output="Matrix rows with verification status"/>
+        <activity name="Author rule set" output="Rules citing requirement and source"/>
+        <activity name="Disable until verified" output="Inactive rules with explicit blockers"/>
+        <measure ref="M-06"/>
+      </collaboration>
+      <collaboration id="VS-03" name="Agency onboarding">
+        <participant role="Operations">Contracts, BAA, tenant creation</participant>
+        <participant role="Agency admin">Staff, people, plans, jurisdiction bindings</participant>
+        <activity name="Create tenant and region" output="Tenant row, pooled or silo"/>
+        <activity name="Configure jurisdiction bindings" output="Rule sets active for that tenant"/>
+        <activity name="Import or enter people and plans" output="Synthetic rehearsal first, then real"/>
+        <activity name="Prove isolation" output="Isolation suite green before first record"/>
+      </collaboration>
+    </supportingCollaborations>
 
     <note>
       The loop from VS-01-08 back to VS-01-03 is the point of the model: without it the

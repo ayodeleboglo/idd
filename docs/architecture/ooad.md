@@ -571,6 +571,8 @@ The 422 path is a design requirement, not an error case: the incident is already
 
 ## 7. Architecture
 
+This section stops at component and pattern level. Operations, invariants, physical schema, API contracts and the error taxonomy are in [ooad-l4.md](ooad-l4.md); the business processes those components serve are in [enterprise-architecture.md](enterprise-architecture.md#4-l3-process-catalogue).
+
 ### 7.1 Components
 
 ```mermaid

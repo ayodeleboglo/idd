@@ -43,6 +43,55 @@ Schema-per-tenant is a real pattern with real users; it is a poor default for a 
 
 Honest: for a handful of agencies this is affordable and gives the strongest isolation and per-tenant restore. The reasons it is not the default are cost per idle tenant (a managed instance each, at roughly the prices in [cloud-services.md](../cloud-services.md)), migration orchestration across N instances, and cross-tenant product analytics becoming a data-warehouse problem on day one. Silo-on-demand gets the same benefit for the agencies that actually require it, without paying for it on every tenant.
 
+## The silo exception, in detail
+
+"Silo on demand" is easy to say and easy to get wrong. This is what it actually obliges.
+
+### What qualifies a tenant for a silo
+
+Any one of these, and only these:
+
+1. A contract or regulator requires physical separation, in writing.
+2. A data-residency requirement the pooled region cannot meet.
+3. A tenant whose load would degrade every other tenant (a noisy neighbour that cannot be tamed with limits).
+4. A tenant taking on a self-hosted or single-tenant deployment because it will not accept shared infrastructure.
+
+"It might be safer" is not a criterion. Pooled with forced RLS is safe by construction and tested; silo is a commercial concession, not a security upgrade to be handed out for reassurance.
+
+### What a silo does and does not change
+
+| Aspect | Pooled | Silo |
+|---|---|---|
+| Schema | Shared | **Identical** — one migration path, no fork |
+| Migrations | One database | N databases, one ordered run, parity check |
+| Restore | Whole database, or logical per-tenant export | Whole database = one tenant; the strongest restore story |
+| Cost | Shared instance | A dedicated instance per tenant ([cloud-services.md](../cloud-services.md)) |
+| Isolation | RLS enforced by the database plus application scoping | Physical, plus the same RLS policies as defence in depth |
+| Rule sets | Shared, configured per tenant | Same, unless the tenant pins versions (T-03) |
+| Cross-tenant reporting | A `GROUP BY tenant_id` | Explicit export into the warehouse |
+
+A silo tenant keeps `tenant_id` and keeps RLS. Removing them because "there is only one tenant here" is how a silo database becomes the prototype for a pooled one that leaks.
+
+### Provisioning sequence
+
+1. Tenant row with `mode = 'SILO'` and `region`, before any record exists (P-12).
+2. Instance from the same module, same schema, same policies ([infra/terraform/modules/cloud-sql](../../../infra/terraform/modules/cloud-sql)).
+3. Migrations applied from zero; schema parity checked against pooled (L4 routing test).
+4. Connection resolver entry written; resolution failure must raise, never fall back to pooled.
+5. Isolation suite run against the silo; a green pooled suite says nothing about this database.
+6. Rehearsal restore before the first real record, per [restore-rehearsal.md](../../quality/restore-rehearsal.md).
+
+### What silo costs the product
+
+- **Migration fan-out becomes real.** At three silos it is three runs; at twenty it is an orchestration problem that needs a migration runner with per-database status, not a script.
+- **Backups and restores multiply**, each requiring a rehearsal, not just a policy.
+- **Analytics fragments.** Anything cross-tenant needs an explicit export, which is also the reason cross-tenant analytics must never be a live query in a silo world.
+- **Support gets harder**: a bug report needs the tenant's database identified before it can be reproduced.
+
+### Exit path
+
+A silo can return to pooled: export by tenant, import, run the isolation suite, flip the resolver, keep the silo read-only for a retention window, then decommission. This path must be rehearsed before the first silo is sold, not designed after a customer asks to leave.
+
 ## Consequences
 
 - **Good:** one migration path, one reporting query, one backup policy for the default case.

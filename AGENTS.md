@@ -71,6 +71,9 @@ Contributions arrive as pull requests. Do not push to `main`, do not rewrite an 
 - **O-11 / O-05:** no documented filing API in either state; assisted filing is assumed. A reviewer who knows an API exists is genuinely useful.
 - **O-01:** Pennsylvania is unresearched.
 - **R-01 to R-04** in [tenancy-isolation-tests.md](docs/quality/tenancy-isolation-tests.md): RLS performance, the analytics path, independent adversarial testing, silo migration parity.
+- **EA-01 to EA-04** in [enterprise-architecture.md](docs/architecture/enterprise-architecture.md#8-open-items): billing is L3 only, local regulatory response unresearched, tenant onboarding runbook, no cycle-time baseline.
+- **L4-01 to L4-04** in [ooad-l4.md](docs/architecture/ooad-l4.md#8-open-items): scheduling DDL deferred, audit snapshot versus diff, FHIR content shape, per-tenant limits.
+- **RR-01 to RR-03** in [restore-rehearsal.md](docs/quality/restore-rehearsal.md#10-open-items): restore duration at production size, export speed as an exit path, who may authorise a production restore.
 - **T-01 to T-04** in [ADR-0007](docs/architecture/adr/0007-tenancy-model.md): tenant claim shape, RLS test suite, silo rule pinning, whether agencies actually require physical separation.
 - **Verification independence:** the author writes the design and the tests. That is a real limitation, stated in [vv-plan.md](docs/quality/vv-plan.md), not a footnote anyone should assume away.
 

@@ -77,7 +77,9 @@ New to the project? Read [docs/ONBOARDING.md](docs/ONBOARDING.md) after the arch
 │   ├── MIGRATION.md
 │   ├── architecture/
 │   │   ├── README.md         # Index and reading order
+│   │   ├── enterprise-architecture.md  # Ecosystem, capabilities, processes, task detail
 │   │   ├── ooad.md           # Object-oriented analysis and design
+│   │   ├── ooad-l4.md        # Invariants, operations, schema, API contracts
 │   │   ├── sources.md        # Source register with verification status
 │   │   ├── cloud-services.md # Managed services, BAA status, cost model by stage
 │   │   └── adr/              # Architecture decision records
@@ -87,6 +89,7 @@ New to the project? Read [docs/ONBOARDING.md](docs/ONBOARDING.md) after the arch
 │   │   ├── README.md         # Standards map: 15288, 12207, 29148, 1012, 29119, 25010
 │   │   ├── vv-plan.md        # Verification and validation plan
 │   │   ├── tenancy-isolation-tests.md  # Tenant isolation test specification (V-1)
+│   │   ├── restore-rehearsal.md        # Cloud SQL restore drill and its checks
 │   │   └── regression-strategy.md  # Code and rule regression
 │   └── reviews/
 │       ├── ai-handoff.md     # Brief for external AI/human reviewers
