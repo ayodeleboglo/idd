@@ -115,6 +115,9 @@ No rule set may be written for PA until these are read.
 | S60 | Vendor product pages for IDD/habilitation platforms (Therap, StoriiCare, Statewise, CaseWorthy and similar) | Market already exists; EVV-to-note-to-claim linkage is a differentiator vendors claim | Light read, commercial bias applies |
 | S61 | EVV requirement: six data elements (service type, individual, date, location, provider, start/end time) | EVV design constraints, if EVV applies to these services | Identified; state applicability unconfirmed |
 | S62 | Clearinghouse 837/835 claim flows | Later-phase billing adjacency | Unverified |
+| S63 | [Google Cloud HIPAA and BAA coverage](https://cloud.google.com/security/compliance/hipaa/) and [covered services terms](https://cloud.google.com/terms/secops/hipaacoveredservices) | Which services may touch PHI under a BAA; Cloud Run, Cloud SQL, Cloud Storage, Logging, KMS, Secret Manager, Identity Platform among them | Read 2026-12-04; page states list last updated 2026-11-11, per-product status needs re-check (H-01) |
+| S64 | [Cloud SQL pricing](https://developers.google.com/sql/pricing) with [worked smallest-instance costs](https://exodus.elim.io/blog/cloud-sql-smallest-instances-and-what-they-cost) | Cost model in [cloud-services.md](cloud-services.md); shared-core instances are outside the SLA | Read 2026-12-04; list prices, no quote |
+| S65 | Third-party issue tracker report that Firebase Authentication is absent from the BAA covered list | Warns against the default mobile auth choice; Identity Platform is the covered alternative | Unverified secondary source |
 
 Commercial sources are recorded because they describe real constraints (for example that EVV data should flow into the note and the claim without re-entry), not because they validate the design.
 

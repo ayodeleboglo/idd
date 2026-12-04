@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- ADR-0007: tenancy model — pooled schema with row-level security by default, dedicated database on demand, environments always separate
+- `docs/architecture/cloud-services.md`: managed-service specification with BAA status per service, staged cost model for prototype, pilot and production, and an honest comparison against Supabase, Firebase-only, AWS and PaaS hosts
+- `Tenant` added to the domain model with a tenancy section (§4.4), decision D9, and open item O-14
+- Source register rows S63-S65: Google BAA coverage, Cloud SQL pricing, and the unverified report that Firebase Authentication is not covered
 - New Jersey DDD incident research (S30-S44) and nine matrix rows: level-based deadlines, two-hour guardian notice, hotline duty, UpDoc/NJIRMS channels, DT101 death reporting, county routing, and the N.J.A.C. 10:44A-2.2 organisational obligation
 - Requirements REQ-010 (level classification), REQ-011 (notification fan-out) and REQ-012 (filing channel adapter), forced by the NJ research
 - REQ-004 expanded in the SysML model into eight shall-clauses with rationale and verification cases
@@ -39,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- ADR-0006 corrected: a BAA is account-level over listed products, not simply unavailable on free tiers; the no-PHI-on-free-tier rule is retained for four independent reasons (no SLA, quota suspension, uncovered neighbours, unreviewed logging)
 - README documents the quality set, review intake and the prototype-hosting boundary
 - `rules/NJ/README.md` records NJ research, five blockers and planned rule IDs
 - Handoff gains questions 9 and 10 on the PHI boundary and verification independence
@@ -67,6 +72,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Description of new feature (#issue-number)
   
   ### Changed
+
   - ⚠️ BREAKING: Description of breaking change
   - Description of non-breaking change
   

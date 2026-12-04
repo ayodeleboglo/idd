@@ -79,6 +79,7 @@ New to the project? Read [docs/ONBOARDING.md](docs/ONBOARDING.md) after the arch
 │   │   ├── README.md         # Index and reading order
 │   │   ├── ooad.md           # Object-oriented analysis and design
 │   │   ├── sources.md        # Source register with verification status
+│   │   ├── cloud-services.md # Managed services, BAA status, cost model by stage
 │   │   └── adr/              # Architecture decision records
 │   ├── compliance/
 │   │   └── regulatory-matrix.md   # Regulation → requirement → rule trace
@@ -121,10 +122,10 @@ Not yet committed; recorded here so reviews have something concrete to argue wit
 | Client prototypes | Lovable, synthetic data only | Prototype and UX exploration; never PHI, never a direct database ([ADR-0005](docs/architecture/adr/0005-lovable-frontend.md)) |
 | Client (admin) | Web app | Supervisors, clinicians, compliance, billing |
 | Backend | Modular monolith (Python) | Domain modules, not microservices at this scale |
-| Database | PostgreSQL | Versioned plans as immutable rows; see ADR-0004 |
+| Database | PostgreSQL on Cloud SQL, pooled tenancy with row-level security | Versioned plans as immutable rows (ADR-0004); one schema, `tenant_id` everywhere, dedicated database on demand (ADR-0007) |
 | Rules | Declarative rule sets in YAML/JSON, versioned | See ADR-0001 and `rules/README.md` |
 | Models | SysML v2 text in Git, VDML, UML/XMI | See ADR-0002 |
-| Hosting | Google Cloud: free tier for synthetic prototypes only; paid HIPAA-eligible configuration under a signed BAA for anything real | Free tier cannot hold PHI ([ADR-0006](docs/architecture/adr/0006-hosting-and-phi-boundary.md)) |
+| Hosting | Google Cloud: Cloud Run, Cloud SQL, Cloud Storage, Cloud Tasks, Identity Platform, KMS, Secret Manager | Free tier for synthetic prototypes only; PHI only on a paid, BAA-covered configuration ([ADR-0006](docs/architecture/adr/0006-hosting-and-phi-boundary.md)). Service list and cost model: [cloud-services.md](docs/architecture/cloud-services.md) |
 | Interop | FHIR-shaped data model; claims via clearinghouse later | Design target only |
 
 ---

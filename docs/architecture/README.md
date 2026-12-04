@@ -6,10 +6,11 @@
 
 1. [ooad.md](ooad.md) — object-oriented analysis and design: actors, domain model, rule metamodel, lifecycles, components, traceability.
 2. [../compliance/regulatory-matrix.md](../compliance/regulatory-matrix.md) — regulation to requirement to rule, with verification status.
-3. [adr/](adr/) — decisions, each with the option rejected and why.
-4. [sources.md](sources.md) — where every claim came from, and what is still unverified.
-5. [../quality/README.md](../quality/README.md) — standards adopted, and explicitly not adopted.
-6. [../reviews/ai-handoff.md](../reviews/ai-handoff.md) — the brief given to outside reviewers (`../reviews/contributions/` holds their responses).
+3. [cloud-services.md](cloud-services.md) — which managed services, what they cost, and where the free tier stops.
+4. [adr/](adr/) — decisions, each with the option rejected and why.
+5. [sources.md](sources.md) — where every claim came from, and what is still unverified.
+6. [../quality/README.md](../quality/README.md) — standards adopted, and explicitly not adopted.
+7. [../reviews/ai-handoff.md](../reviews/ai-handoff.md) — the brief given to outside reviewers (`../reviews/contributions/` holds their responses).
 
 ## Artifacts
 
@@ -25,7 +26,8 @@
 | Value delivery model | [../../model/vdml/idd-value-model.xml](../../model/vdml/idd-value-model.xml) | XML (illustrative, not OMG-conformant) | Draft |
 | Rule schema | [../../rules/schema/rule.schema.json](../../rules/schema/rule.schema.json) | JSON Schema 2020-12 | Validated in CI |
 | Rule set, New York | [../../rules/NY/incident.rules.yaml](../../rules/NY/incident.rules.yaml) | YAML | Example only, deadlines TBD |
-| Decisions | [adr/](adr/) | Markdown ADRs | 0001-0006 accepted |
+| Cloud services and cost | [cloud-services.md](cloud-services.md) | Product specification, BAA status, staged cost model | Recommendation |
+| Decisions | [adr/](adr/) | Markdown ADRs | 0001-0007 accepted |
 | V&V and regression position | [../quality/](../quality/) | Markdown | Planned, not executed |
 
 ## Diagram conventions
@@ -39,4 +41,5 @@
 - New Jersey and Pennsylvania rule sets (folders exist, content does not).
 - FHIR profile mapping (`docs/architecture/fhir-mapping.md`, planned).
 - BPMN process models for shift, medication and claim workflows.
+- Row-level security policies and the per-table denial test suite (`docs/architecture/adr/0007-tenancy-model.md`, T-02).
 - XMI exports under `model/uml/` (tool dependent, see ADR-0002).

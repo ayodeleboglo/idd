@@ -34,6 +34,7 @@ One system in which a DSP sees, for the person in front of them, what the plans 
 | D6 | Rules prompt, require, notify, escalate. Never decide care | [rules/README.md](../../rules/README.md) |
 | D7 | Lovable for GUI prototypes only, synthetic data, no direct database | [ADR-0005](adr/0005-lovable-frontend.md) |
 | D8 | Free-tier hosting for synthetic prototypes; PHI only on BAA-covered paid configuration | [ADR-0006](adr/0006-hosting-and-phi-boundary.md) |
+| D9 | Tenancy: pooled schema plus row-level security by default, dedicated database on demand; environments always separate | [ADR-0007](adr/0007-tenancy-model.md) |
 
 ### 1.5 Value stream (why anyone pays)
 
@@ -163,6 +164,12 @@ Two use cases carry more design weight than the rest: **UC-05/06/07** (incident,
 classDiagram
     direction LR
 
+    class Tenant {
+        +UUID id
+        +String legalName
+        +TenancyMode mode
+        +String region
+    }
     class Person {
         +UUID id
         +String legalName
@@ -288,6 +295,8 @@ classDiagram
         +DateTime at
     }
 
+    Tenant "1" --> "1..*" Person : serves
+    Tenant "1" --> "0..*" AuditEntry : scopes
     Person "1" --> "0..*" SupportRelationship : supported by
     Person "1" --> "1..*" JurisdictionBinding : served under
     Person "1" --> "1..*" Plan : has
@@ -328,6 +337,20 @@ A `guardian` string on Person is not sufficient and is actively misleading: lega
 - `PlanVersion.consentStatus` — consent is per plan version, not per person once.
 
 This is a design position from CRPD Articles 12 and 19, not a legal conclusion for any jurisdiction. A jurisdiction may require a guardian signature; the system can record that without pretending guardianship is the only model of decision-making.
+
+---
+
+### 4.4 Tenancy and the agency boundary
+
+The model above has no tenant because the earlier drafts assumed one agency. A product sold to many agencies needs one, and putting it in late is how leaks happen.
+
+- **`Tenant` is the agency**, not the person and not the jurisdiction. One agency operating in NY and NJ is one tenant with two `JurisdictionBinding`s. A person belongs to exactly one tenant; a second agency's involvement is a `SupportRelationship` question, not a second Person.
+- **`tenant_id` is on every tenant-owned row**, enforced by PostgreSQL row-level security and by application scoping. Guarding only in the application is a single line of defence against the one bug class that ends the company.
+- **Row-level security is what makes pooled tenancy defensible.** Isolation therefore belongs in the schema and a test suite, not in a code review habit.
+- **Dedicated databases are a routing decision, not a fork.** A tenant that requires physical separation gets its own database with the same schema; a connection resolver picks it. Nothing in the domain may assume one database.
+- **The rule base is not per tenant.** Rules are per jurisdiction and programme; a tenant activates and configures them. If rules were per tenant, every tenant would become a bespoke product and the fourth-jurisdiction test ([ADR-0003](adr/0003-jurisdiction-configuration.md)) would be meaningless.
+
+See [ADR-0007](adr/0007-tenancy-model.md).
 
 ---
 
@@ -650,6 +673,8 @@ Patterns deliberately not used: microservices ([ADR-0004](adr/0004-modular-monol
 
 Single containerised application plus PostgreSQL and object storage, one environment per stage, HIPAA-eligible host under a signed BAA before any PHI exists. No PHI in development or CI environments; synthetic fixtures only.
 
+Tenancy is pooled with row-level security by default and a dedicated database for tenants that require one ([ADR-0007](adr/0007-tenancy-model.md)); environments (development, staging, production) are separate projects and separate databases, which is a different axis from tenancy and is routinely confused with it. Service selection, cost model and staged roll-out are specified in [cloud-services.md](cloud-services.md).
+
 ---
 
 ## 8. Traceability
@@ -705,6 +730,7 @@ Full sources and verification status: [sources.md](sources.md). Nothing in this 
 | O-11 | No documented NJ or NY filing API; assisted filing assumed until confirmed | Engineering + compliance | Yes, before UC-07 build |
 | O-12 | Confirm BAA-eligible Google services and real production cost (H-01, H-04) | Owner | Yes, before any PHI |
 | O-13 | Confirm no PHI reaches Lovable previews or free-tier services (H-02, H-03) | Owner | Yes, before any demo with realistic data |
+| O-14 | Tenancy implementation items T-01 to T-04 (tenant claim, RLS test suite, silo rule pinning, agency requirement check) | Engineering | Yes, before the first agency tenant |
 
 ---
 

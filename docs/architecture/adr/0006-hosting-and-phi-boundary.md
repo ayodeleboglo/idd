@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-04
 - **Deciders:** Owner
-- **Related:** [ADR-0005](0005-lovable-frontend.md), [../../quality/vv-plan.md](../../quality/vv-plan.md#6-environments-and-the-phi-boundary)
+- **Related:** [ADR-0005](0005-lovable-frontend.md), [ADR-0007](0007-tenancy-model.md), [../cloud-services.md](../cloud-services.md), [../../quality/vv-plan.md](../../quality/vv-plan.md#6-environments-and-the-phi-boundary)
 
 ## Context
 
@@ -11,8 +11,10 @@ The intent is to build on Google Cloud's free tier. That is a reasonable way to 
 
 Two facts drive this decision:
 
-1. **A business associate agreement is a legal instrument, not a setting.** A HIPAA-covered agency needs a BAA with each vendor that touches PHI. Vendors generally offer BAAs on specific paid products, not on free-tier usage, trials, or preview features. Whether a given Google service is covered must be checked against Google's current covered-products list rather than assumed, and my own reading of that list is not verified in this project yet.
+1. **A business associate agreement is a legal instrument, not a setting.** A HIPAA-covered agency needs a BAA with each vendor that touches PHI, and a BAA covers specific services, not a whole account's behaviour. Google publishes a covered-products list that includes Cloud Run, Cloud SQL, Cloud Storage, Pub/Sub, Cloud KMS, Secret Manager, Cloud Build, Artifact Registry, Cloud Logging, Cloud Monitoring, Cloud Tasks and Identity Platform ([Google HIPAA page](https://cloud.google.com/security/compliance/hipaa/), read 2026-12-04; per-product verification is H-01). Firebase Authentication is reported elsewhere not to be on that list ([secondary source](https://github.com/markgoho/doula-cloud/issues/30)) — unverified here, and exactly the kind of assumption that turns into a breach.
 2. **Free tiers are not production.** No SLA, quotas that suspend without warning, no support path, and terms that change. For a system whose failure mode is a missed safeguarding report, "it was free" is not an answer.
+
+   **Correction to an earlier version of this ADR.** I previously implied that BAAs are simply unavailable on free tiers. That is too strong: Google's BAA is account-level over listed products, and the free tier of a listed product is the same product. The rule against PHI on a free-tier stack survives anyway, for four independent reasons: no SLA or support, quota suspension, uncovered neighbours that a prototype stack usually drags in (Firebase Authentication, Lovable previews, third-party email and SMS), and an audit/logging configuration nobody has reviewed yet. The conclusion holds; the reasoning is now accurate.
 
 ## Decision
 
