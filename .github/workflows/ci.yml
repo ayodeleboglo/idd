@@ -225,11 +225,19 @@ jobs:
       - name: Detect Dockerfile
         id: dockerfile
         run: |
-          if [ -f Dockerfile ]; then
+          # Container stages need something to build. The template Dockerfile
+          # assumes an app manifest, so requiring one here keeps CI honest while
+          # the repository is design-only (no src/ code yet).
+          manifest=""
+          for f in package.json pyproject.toml requirements.txt go.mod; do
+            [ -f "$f" ] && manifest="$f" && break
+          done
+          if [ -f Dockerfile ] && [ -n "$manifest" ]; then
             echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "Dockerfile and $manifest found; container stages will run."
           else
             echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "No Dockerfile in this repo; container stages will be skipped."
+            echo "No Dockerfile or no app manifest; container stages skipped."
           fi
 
       - name: Set up Docker Buildx
@@ -264,8 +272,8 @@ jobs:
           # See: docs/SECURITY-RUNBOOK.md Section 4
 
       - name: Upload Trivy results to GitHub Security tab
+        if: steps.dockerfile.outputs.present == 'true' && always()
         uses: github/codeql-action/upload-sarif@v3
-        if: always()            # Upload even if scan found vulnerabilities (so you can see them)
         with:
           sarif_file: trivy-results.sarif
 
