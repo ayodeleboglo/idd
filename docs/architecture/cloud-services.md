@@ -105,7 +105,23 @@ These are estimates for infrastructure only, and deliberately rounded. They excl
 - Analytics demand from a funder: BigQuery arrives earlier than planned.
 - Cloud SQL cost growing faster than tenants: a pooled instance is cheaper than silos until it is not; the review trigger in ADR-0007 says when.
 
-## 6. Verification debt
+## 6. Open items
+
+Tracked here because they are service and cost questions, not design opinions. Each one changes a number or a claim in this document.
+
+| ID | Item | Why it blocks | Links |
+|---|---|---|---|
+| CS-01 | Isolation suite has never run against Cloud SQL; only against a local PostgreSQL | A green local run says nothing about the managed instance's role setup, `cloudsqlsuperuser` membership or connection pooling behaviour | [tenancy-isolation-tests.md](../quality/tenancy-isolation-tests.md), ADR-0007 |
+| CS-02 | RLS performance on the busiest tables is unmeasured | Pooled tenancy is cheap only if policies do not cost more than a second instance; if they do, silo economics change | R-01 |
+| CS-03 | Restore has never been rehearsed, so no restore duration exists | The pilot gate is a green rehearsal; the RTO quoted to an agency must come from a measured run, not this document | [restore-rehearsal.md](../quality/restore-rehearsal.md), RR-01 |
+| CS-04 | Restore of a pooled database is all-or-nothing per instance | A single-tenant restore requires an export path that does not exist yet; this is also the exit-path rehearsal | RR-02, ADR-0007 exit path |
+| CS-05 | `pg_dump` under forced RLS can silently export zero rows | A dump as a non-superuser owner with no tenant context succeeds and produces an empty file; exports need an audited `BYPASSRLS` role | restore-rehearsal §5.6 |
+| CS-06 | Silo cost per tenant is modelled, not measured | One dedicated instance per silo tenant changes the margin story; quote it only after a real instance exists | ADR-0007 |
+| CS-07 | Cloud Run request and CPU-second rates still uncaptured | Structural cost is low; no number should be quoted to a customer until checked | §2.4 |
+| CS-08 | Production restore authorisation is undefined | A drill that anyone can run against production is a liability, not a capability | RR-03 |
+| CS-09 | Backup retention versus the agency's record-retention obligation | Seven or fourteen days of backups is not a records-retention policy; those are different obligations | ADR-0006 H-04 |
+
+## 7. Verification debt
 
 Recorded rather than glossed:
 

@@ -21,6 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `docs/architecture/stakeholders.md`: thirty-six stakeholder roles with what each gives, needs and is missing; ranked gap list; and a consent model separating relationship, authority and assent
+- `ConsentGrant` in the domain model — scoped grants per goal, treatment, activity, restriction or sharing, with `assent` recorded even when absent or refused
+- `Home` and `WorkOrder` so facilities staff can be given location-scoped access with no access to care records
+- Capabilities C-19 to C-26 and processes P-13 to P-18: family engagement, consent scope, facilities, housekeeping, medical coordination, transport, grievance, external providers
+- `db/migrations/0002_rls_person_plan_version.sql`: forced RLS, tenant immutability, plan-version freeze, least-privilege grants — **executed** against local PostgreSQL 18.6 with a passing test suite and a negative control
+- `db/tests/`: fixture and RLS test suite covering isolation, fail-closed context, cross-tenant writes, immutability, freeze and delete denial
+- `infra/scripts/restore-rehearsal.sh`: guarded drill that refuses non-staging targets and never restores over the source
 - `docs/architecture/enterprise-architecture.md`: explicit L1-L4 decomposition — ecosystem obligations, eighteen capabilities, value stream stage economics, twelve processes with owners and clocks, and task-level models for incident capture, plan approval, shift execution, classification/filing and intake
 - `docs/architecture/ooad-l4.md`: twelve invariants with their enforcement mechanism, aggregate operations, physical schema with composite tenant foreign keys, append-only and immutability triggers, API contracts, error taxonomy, outbox events and transition-level state machine
 - VDML extended to activity level: twenty activities with actors, triggers, inputs, outputs and rule references, five exchanges, six defined measures, and two supporting collaborations (jurisdiction extension, agency onboarding)
@@ -54,6 +61,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `cloud-services.md` gains a nine-item open list (CS-01 to CS-09) covering isolation on the managed instance, restore duration, silo cost and `pg_dump` under forced RLS
+- Restore rehearsal recorded as **not run**, with the blocker stated; the log keeps the row until a real run replaces it
+- RLS specification gains an execution log, including the PostgreSQL 16 versus 18 parity caveat
 - `cloud-services.md` gains §2.4 separating verified from merely written claims, including Terraform validation results and the absence of any apply
 - ooad §7 and the architecture index now point down to L4 rather than implying the component view is the bottom
 - ADR-0006 H-01 and H-02 resolved; Identity Platform constraints recorded as binding rather than assumed

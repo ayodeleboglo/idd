@@ -59,6 +59,14 @@ A capability is something the agency must be able to do repeatedly, independent 
 | C-16 Jurisdiction configuration | A fourth state must not mean a fork | all | rules + jurisdictions |
 | C-17 Audit and evidence | Every claim above depends on it | all | audit |
 | C-18 Tenancy and access | One agency's data is not another's | all | core |
+| C-19 Family and guardian engagement | Consent is scoped, and involvement is not authority | P-16 | people |
+| C-20 Consent scope management | A guardian may decide this goal, not that one | P-16 | people + rules |
+| C-21 Facility and environment safety | A home is a place incidents happen, and maintenance staff enter it | P-13 | facilities |
+| C-22 Housekeeping and household routines | Cleaning is a household task, not a clinical one | P-14 | facilities |
+| C-23 Nursing and medical coordination | Allergies, diet orders, appointments and orders — not a MAR | P-15 | clinical |
+| C-24 Transport and community access | Transport is a service, a cost and a risk | P-18 | scheduling |
+| C-25 Grievance and rights | A rights framework without a complaint route is rhetoric | P-17 | rights |
+| C-26 External provider coordination | Pharmacy, primary care and labs, without becoming an EHR | P-15 | integration |
 
 Capability gaps are visible: there is no capability for transport, for family communication, or for self-directed services. Those are non-goals stated in [ooad §1.3](ooad.md#13-scope), not oversights.
 
@@ -96,6 +104,12 @@ Twelve processes. Each has an owner role, a trigger, a clock, and the rules it t
 | P-10 | Regulatory response | Compliance | Survey, request, complaint | Regulator's clock | REQ-006, REQ-012 |
 | P-11 | Jurisdiction change (new state) | Product + compliance | New state contract | Before first service there | REQ-009 |
 | P-12 | Tenant onboarding | Operations | New agency signs | Before first record | REQ-005, ADR-0007 |
+| P-13 | Facility work order and safety check | Facilities | Reported fault, scheduled check | Safety-critical immediate; routine weekly | C-21 |
+| P-14 | Household routine and cleaning | Housekeeping | Schedule | Per household routine | C-22 |
+| P-15 | Medical coordination | Medical coordinator + nurse | New order, appointment, result | Before the appointment; orders current | REQ-008, C-23 |
+| P-16 | Consent and family engagement | Coordinator + guardian | Plan draft, treatment proposal, request | Before implementation | REQ-002, C-19, C-20 |
+| P-17 | Grievance and complaint | QA + rights officer | Complaint received | Acknowledge within days; investigate within weeks | C-25 |
+| P-18 | Transport and community access | Scheduler + driver | Plan activity requiring transport | Before the trip | C-24, EVV unconfirmed |
 
 P-11 and P-12 are the two processes most products forget to model, and they are the two that decide whether this is a product or a bespoke build.
 
@@ -171,6 +185,12 @@ Step 8 before step 9 is not an implementation detail; it is the difference betwe
 | 4 | Coordinator | Bind jurisdiction and programme | admin | jurisdiction_binding | REQ-009 | Wrong rules from day one |
 | 5 | Clinician | Initial risk screen | admin | risk flags, allergies | REQ-008 | Safety data arrives after first shift |
 | 6 | System | Open intake tasks with owners and due dates | scheduling | task_instance | REQ-003 | Intake stalls with no visible owner |
+
+## 5.6 The stakeholder gap this analysis found
+
+The L1-L4 models above were person-and-clinician shaped. Running a full stakeholder register ([stakeholders.md](stakeholders.md)) exposed four roles with no home in the model: **facilities/maintenance**, **housekeeping**, **nursing and medical coordination**, and **family members who are not guardians**. The first three are operational roles an agency employs today; the fourth is the difference between "consent exists" and "she agreed to this goal but not that one".
+
+The consequence is scoped deliberately rather than absorbed: facilities gets a minimal `Home`/`WorkOrder` model with no access to care records, housekeeping and transport are named and deferred, and the medication administration record stays explicitly out of v1. What changes now is consent: `ConsentGrant` replaces the assumption that a guardian's yes is a single flag.
 
 ## 6. Where the software levels continue
 

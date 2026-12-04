@@ -4,17 +4,18 @@
 
 ## Reading order
 
-1. [enterprise-architecture.md](enterprise-architecture.md) — L1 to L4: ecosystem, capabilities, value stream economics, twelve processes, five task-level process models.
-2. [ooad.md](ooad.md) — object-oriented analysis and design: actors, domain model, rule metamodel, lifecycles, components, traceability.
-3. [ooad-l4.md](ooad-l4.md) — operations, invariants, physical schema, API contracts, error taxonomy.
-4. [../compliance/regulatory-matrix.md](../compliance/regulatory-matrix.md) — regulation to requirement to rule, with verification status.
-5. [cloud-services.md](cloud-services.md) — which managed services, what they cost, and where the free tier stops.
-6. [adr/](adr/) — decisions, each with the option rejected and why.
-7. [sources.md](sources.md) — where every claim came from, and what is still unverified.
-8. [../quality/tenancy-isolation-tests.md](../quality/tenancy-isolation-tests.md) — the test specification for tenant isolation (V-1).
-9. [../quality/restore-rehearsal.md](../quality/restore-rehearsal.md) — the restore procedure and its ten checks.
-10. [../quality/README.md](../quality/README.md) — standards adopted, and explicitly not adopted.
-11. [../reviews/ai-handoff.md](../reviews/ai-handoff.md) — the brief given to outside reviewers (`../reviews/contributions/` holds their responses).
+1. [enterprise-architecture.md](enterprise-architecture.md) — L1 to L4: ecosystem, capabilities, value stream economics, eighteen processes, five task-level process models.
+2. [stakeholders.md](stakeholders.md) — who is involved, what they give, what they need, what is missing, and how consent is scoped. Read this before the object model; the gaps here are the ones that become features.
+3. [ooad.md](ooad.md) — object-oriented analysis and design: actors, domain model, rule metamodel, lifecycles, components, traceability.
+4. [ooad-l4.md](ooad-l4.md) — operations, invariants, physical schema, API contracts, error taxonomy.
+5. [../compliance/regulatory-matrix.md](../compliance/regulatory-matrix.md) — regulation to requirement to rule, with verification status.
+6. [cloud-services.md](cloud-services.md) — which managed services, what they cost, and where the free tier stops.
+7. [adr/](adr/) — decisions, each with the option rejected and why.
+8. [sources.md](sources.md) — where every claim came from, and what is still unverified.
+9. [../quality/tenancy-isolation-tests.md](../quality/tenancy-isolation-tests.md) — the test specification for tenant isolation (V-1).
+10. [../quality/restore-rehearsal.md](../quality/restore-rehearsal.md) — the restore procedure and its ten checks.
+11. [../quality/README.md](../quality/README.md) — standards adopted, and explicitly not adopted.
+12. [../reviews/ai-handoff.md](../reviews/ai-handoff.md) — the brief given to outside reviewers (`../reviews/contributions/` holds their responses).
 
 ## Artifacts
 
@@ -25,6 +26,7 @@
 | Operations, invariants, schema, API | [ooad-l4.md](ooad-l4.md) | SQL, tables | Draft |
 | Context and use cases | [ooad.md](ooad.md#3-actors-and-use-cases) | Mermaid | Draft |
 | Domain model | [ooad.md](ooad.md#4-domain-model) | Mermaid class diagram | Draft |
+| Stakeholders and consent | [stakeholders.md](stakeholders.md) | tables, `ConsentGrant` schema | Draft |
 | Rule metamodel | [ooad.md](ooad.md#5-rule-base-metamodel) | class diagram, YAML | Draft |
 | Incident and plan lifecycles | [ooad.md](ooad.md#6-behaviour-models) | Mermaid state machines | Draft |
 | Component and deployment view | [ooad.md](ooad.md#7-architecture) | Mermaid | Draft |

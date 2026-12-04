@@ -284,6 +284,27 @@ classDiagram
         +String texture
         +String restrictions
     }
+    class ConsentGrant {
+        +UUID id
+        +ScopeType scopeType
+        +String scopeRef
+        +GranterKind granterKind
+        +Assent assent
+        +GrantStatus status
+        +Date effectiveFrom
+    }
+    class Home {
+        +UUID id
+        +String label
+        +String addressRef
+    }
+    class WorkOrder {
+        +UUID id
+        +String locationRef
+        +String category
+        +WorkStatus status
+        +Date raisedAt
+    }
     class AuditEntry {
         +UUID id
         +String actor
@@ -296,6 +317,9 @@ classDiagram
     }
 
     Tenant "1" --> "1..*" Person : serves
+    Tenant "1" --> "0..*" Home : operates
+    Home "1" --> "0..*" WorkOrder : raised for
+    Person "1" --> "0..*" ConsentGrant : subject of
     Tenant "1" --> "0..*" AuditEntry : scopes
     Person "1" --> "0..*" SupportRelationship : supported by
     Person "1" --> "1..*" JurisdictionBinding : served under
@@ -340,7 +364,19 @@ This is a design position from CRPD Articles 12 and 19, not a legal conclusion f
 
 ---
 
-### 4.4 Tenancy and the agency boundary
+### 4.4 Consent, authority and assent
+
+`Approval.basis` was doing too much work. A guardian's authority is not a single yes, and treating it as one is how a plan gets implemented on a person who never agreed to it. Three layers replace it ([stakeholders.md](stakeholders.md) §3):
+
+- **Relationship** — `SupportRelationship`: who supports this person, in which decision area, on what basis. Not authority.
+- **Authority** — `ConsentGrant`: a scoped grant for a specific goal, treatment, support activity, restriction or data sharing. It records the granter kind (self, guardian, committee, court, emergency), the legal basis as text, dates, and evidence.
+- **Assent** — recorded on the grant, including `ABSENT` and `REFUSED`. A system that only stores "consented" cannot show that the person disagreed.
+
+`scope_ref` is polymorphic by design: grants attach to goals, treatments and task definitions, which live in different aggregates. The trade-off is that the database cannot enforce the reference with an FK; it is enforced by the service and covered by a test. That is a deliberate exception to the composite-FK rule, and it is the only one in the model.
+
+The software never determines capacity. It records who asserted what, on what basis, with what evidence — and the jurisdiction decides which domains a guardian may decide, as a rule set, not as code.
+
+### 4.5 Tenancy and the agency boundary
 
 The model above has no tenant because the earlier drafts assumed one agency. A product sold to many agencies needs one, and putting it in late is how leaks happen.
 

@@ -1,0 +1,72 @@
+# Database migration and isolation tests.
+#
+# WHY THIS EXISTS:
+# The RLS specification is only worth the bytes it occupies if a policy
+# regression fails a build. This runs the migration and its assertions against a
+# real PostgreSQL 16, the same major version production is pinned to.
+#
+# It does not touch Cloud SQL: the managed instance's role behaviour is a
+# separate, unrun check (CS-01 in docs/architecture/cloud-services.md).
+
+name: Database
+
+on:
+  pull_request:
+    paths:
+      - 'db/**'
+      - '.github/workflows/db.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'db/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rls-tests:
+    name: Migrations and RLS assertions
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: iddtest
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: iddtest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Apply test fixture
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/fixtures/core_subset.sql
+
+      - name: Apply RLS migration
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/0002_rls_person_plan_version.sql
+
+      - name: Run isolation tests
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/rls_person_plan_version.sql
+
+      - name: Negative control (disable RLS, expect failure)
+        run: |
+          psql -c "ALTER TABLE person DISABLE ROW LEVEL SECURITY;"
+          if psql -v ON_ERROR_STOP=1 -f db/tests/rls_person_plan_version.sql; then
+            echo "::error::Isolation suite passed with RLS disabled; the suite cannot fail"
+            exit 1
+          fi
+          echo "Suite failed as expected with RLS disabled."
+          psql -c "ALTER TABLE person ENABLE ROW LEVEL SECURITY; ALTER TABLE person FORCE ROW LEVEL SECURITY;"

@@ -1,6 +1,8 @@
 # Restore Rehearsal: Staging Cloud SQL
 
-> **Status:** plan, not yet executed. Nothing in this document has been run.
+> **Status:** plan, **not executed**. Attempted on 2026-12-04 and blocked: no staging instance exists because Terraform has never been applied, and the environment used to write this has no Google Cloud credentials or `gcloud`.
+>
+> **What exists instead:** an executable drill, [infra/scripts/restore-rehearsal.sh](../../infra/scripts/restore-rehearsal.sh), which refuses to run against anything not named `staging`, never restores over the source, and writes an evidence log. It has been syntax-checked and its guard exercised; it has not restored anything.
 > **Scope:** the staging instance defined in [infra/terraform/envs/staging](../../infra/terraform/envs/staging).
 > **Why staging first:** staging holds synthetic data, so a botched rehearsal costs a rebuild and an afternoon, not a breach notification. The procedure is identical for production; only the consequences differ, which is exactly why it is rehearsed here first.
 
@@ -116,6 +118,15 @@ gcloud sql instances delete idd-restore-rehearsal --project="$STAGING_PROJECT"
 
 Delete the instance the same day. Record in the evidence table: backup id, start and end times, each check's result, the person, and anything that surprised them. "Surprised" is the most valuable column and the one people omit.
 
+## 5.6 A trap worth knowing before the drill
+
+`FORCE ROW LEVEL SECURITY` applies to the table owner. So a `pg_dump` run as the (non-superuser) owner with no `app.tenant_id` set will export **zero rows and exit successfully**. The backup mechanism is not affected — Cloud SQL backups are taken below the database role layer — but any manual export, warehouse sync or copy-to-staging built on `pg_dump` will silently produce an empty file.
+
+Two consequences:
+
+- Export jobs need a dedicated role with `BYPASSRLS`, logged and reviewed, or a superuser connection through a controlled path. That is a real privilege and should look like one.
+- This is also why §5.3 step 7 checks row counts rather than trusting the restore command's exit code. A successful restore of an empty database is still a successful restore.
+
 ## 6. Silo variant
 
 Only meaningful for a dedicated-database tenant ([ADR-0007](../architecture/adr/0007-tenancy-model.md)), and worth rehearsing before the first silo is sold:
@@ -143,6 +154,7 @@ One row per rehearsal, kept in the repository or a linked ticket — not a perso
 | Field | Example |
 |---|---|
 | Date and operator | 2026-12-04, owner |
+| Result | **NOT RUN — blocked**: no staging instance exists (Terraform never applied); no GCP credentials in the authoring environment |
 | Environment | staging |
 | Backup id and window | `1234567890`, 2026-12-04T03:00Z |
 | Restore method | backup / PITR / clone |
@@ -164,7 +176,15 @@ If a check fails, the rehearsal has succeeded at its job. Do not delete the inst
 | Restore slower than the target RTO | Re-measure with a larger tier before changing the promise; do not change the promise to match an untuned rehearsal |
 | Backup missing or unlisted | Escalate immediately; a retention configuration that drops backups silently is worse than none |
 
-## 10. Open items
+## 10. Rehearsal log
+
+| Date | Environment | Result | Reason / note |
+|---|---|---|---|
+| 2026-12-04 | staging | **not run** | No instance exists; Terraform is validated but never applied. Script committed and guard tested; no restore attempted, so no duration, no evidence, and no claim |
+
+The row stays until a real run replaces it. A log that only records successes is a marketing document.
+
+## 11. Open items
 
 | ID | Item |
 |---|---|

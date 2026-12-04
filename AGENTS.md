@@ -60,6 +60,7 @@ The Identity Platform footnote is the reason the mobile auth design is what it i
 | A design opinion, a critique, a standards review | [docs/reviews/contributions/](docs/reviews/contributions/) using [_TEMPLATE.md](docs/reviews/contributions/_TEMPLATE.md) |
 | A regulatory claim | [docs/compliance/regulatory-matrix.md](docs/compliance/regulatory-matrix.md) plus a row in [sources.md](docs/architecture/sources.md) with a verification label |
 | A decision that changes the design | A new ADR that supersedes an existing one; never an edit in place |
+| A schema or policy change | `db/migrations/` with a matching assertion in `db/tests/`; CI runs both against PostgreSQL 16 |
 | A testable behaviour | [docs/quality/](docs/quality/) and a requirement ID in [model/sysml/idd-platform.sysml](model/sysml/idd-platform.sysml) |
 | A rule | `rules/<state>/` with a requirement ID and a source citation — the validator enforces both |
 
@@ -73,7 +74,10 @@ Contributions arrive as pull requests. Do not push to `main`, do not rewrite an 
 - **R-01 to R-04** in [tenancy-isolation-tests.md](docs/quality/tenancy-isolation-tests.md): RLS performance, the analytics path, independent adversarial testing, silo migration parity.
 - **EA-01 to EA-04** in [enterprise-architecture.md](docs/architecture/enterprise-architecture.md#8-open-items): billing is L3 only, local regulatory response unresearched, tenant onboarding runbook, no cycle-time baseline.
 - **L4-01 to L4-04** in [ooad-l4.md](docs/architecture/ooad-l4.md#8-open-items): scheduling DDL deferred, audit snapshot versus diff, FHIR content shape, per-tenant limits.
-- **RR-01 to RR-03** in [restore-rehearsal.md](docs/quality/restore-rehearsal.md#10-open-items): restore duration at production size, export speed as an exit path, who may authorise a production restore.
+- **RR-01 to RR-03** in [restore-rehearsal.md](docs/quality/restore-rehearsal.md#11-open-items): restore duration at production size, export speed as an exit path, who may authorise a production restore. The rehearsal has **never run** — see the log in that file; do not quote a restore time.
+- **SD-01 to SD-06** in [stakeholders.md](docs/architecture/stakeholders.md#7-open-items): who may consent for what, shared-address tenancy, family access without the participant's agreement, non-clinical staff access, external provider onboarding, interpreter coverage. These are consent and access questions, not features.
+- **CS-01 to CS-09** in [cloud-services.md](docs/architecture/cloud-services.md#6-open-items): isolation on the managed instance, restore duration, silo cost, the `pg_dump`-under-RLS trap.
+- **No staging environment exists.** Terraform is fmt-clean and validates, but has never been applied, so nothing here has run against Cloud SQL. Anyone claiming otherwise is guessing.
 - **T-01 to T-04** in [ADR-0007](docs/architecture/adr/0007-tenancy-model.md): tenant claim shape, RLS test suite, silo rule pinning, whether agencies actually require physical separation.
 - **Verification independence:** the author writes the design and the tests. That is a real limitation, stated in [vv-plan.md](docs/quality/vv-plan.md), not a footnote anyone should assume away.
 

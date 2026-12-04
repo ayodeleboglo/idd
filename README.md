@@ -25,6 +25,7 @@ The architecture is **rule-based**: a jurisdiction-neutral core plus a versioned
 | If you want to... | Read |
 |---|---|
 | Understand what is being built and why | [docs/architecture/ooad.md](docs/architecture/ooad.md) |
+| See who is affected, and how consent is scoped | [docs/architecture/stakeholders.md](docs/architecture/stakeholders.md) |
 | See the decisions and their rationale | [docs/architecture/adr/](docs/architecture/adr/) |
 | Trace regulation to requirement | [docs/compliance/regulatory-matrix.md](docs/compliance/regulatory-matrix.md) |
 | Check a source or a claim | [docs/architecture/sources.md](docs/architecture/sources.md) |
@@ -96,7 +97,11 @@ New to the project? Read [docs/ONBOARDING.md](docs/ONBOARDING.md) after the arch
 │       ├── synthesis.md      # Author's synthesis of reviewer responses
 │       └── contributions/    # One file per outside review, with a template
 ├── infra/
-│   └── terraform/            # Cloud SQL module, staging and production environments
+│   ├── terraform/            # Cloud SQL module, staging and production environments
+│   └── scripts/              # Guarded operational drills (restore rehearsal)
+├── db/
+│   ├── migrations/           # Versioned schema and RLS migrations
+│   └── tests/                # Fixtures and isolation assertions run in CI
 ├── model/
 │   ├── sysml/                # SysML v2 textual requirements model
 │   ├── vdml/                 # Value delivery model (illustrative XML)

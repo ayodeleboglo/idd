@@ -25,8 +25,20 @@
       <role id="R-IND" name="Individual Served">
         <valueProposition>Choice, safety, continuity of the support I actually want.</valueProposition>
       </role>
-      <role id="R-FAM" name="Family or Guardian">
-        <valueProposition>Assurance that support happens as agreed, and a route to raise concerns.</valueProposition>
+      <role id="R-FAM" name="Family member (not guardian)">
+        <valueProposition>To know what is happening, to be heard, and not to be bypassed.</valueProposition>
+      </role>
+      <role id="R-GRD" name="Legal guardian or committee">
+        <valueProposition>Authority that is scoped and evidenced, not assumed to be plenary.</valueProposition>
+      </role>
+      <role id="R-NUR" name="Nurse and medical coordinator">
+        <valueProposition>Allergies, orders and appointments in one place; no MAR pretending to be one.</valueProposition>
+      </role>
+      <role id="R-FAC" name="Facilities and maintenance">
+        <valueProposition>Work orders tied to a location, with no access to care records.</valueProposition>
+      </role>
+      <role id="R-HK" name="Housekeeping">
+        <valueProposition>Household routines per home, not per diagnosis.</valueProposition>
       </role>
       <role id="R-DSP" name="Direct Support Professional">
         <valueProposition>Clarity at the start of a shift; documentation that takes minutes, not a second job.</valueProposition>
@@ -64,6 +76,9 @@
       <capability id="C-10" name="Outcome measurement and reporting"/>
       <capability id="C-11" name="Jurisdiction rule management"/>
       <capability id="C-12" name="Audit and access governance"/>
+      <capability id="C-13" name="Consent scope and family engagement"/>
+      <capability id="C-14" name="Facility and environment safety"/>
+      <capability id="C-15" name="Medical coordination (no MAR)"/>
     </capabilities>
 
     <valueStream id="VS-01" name="Referral to quality of life">
