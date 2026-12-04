@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `scripts/check_sources.py` and a CI step: any URL in `docs/`, `rules/` or `model/` without a row in the source register fails the build
 - Source rows S66..S75 for the vendor category audit behind the naming study
 - SysML requirements REQ-013 (scoped consent), REQ-014 (authority domain configuration), REQ-015 (facilities access isolation), REQ-016 (home and work order), with satisfy links, matrix rows and INV-13/14
-- `docs/architecture/stakeholders.md`: category audit, weighted criteria, scored shortlist, recommendation (Cairn, runner-up Probity, fallback Attesta) and the clearance steps that must happen before any spend
+- `docs/product/naming.md`: category audit, weighted criteria, scored shortlist, recommendation (Cairn, runner-up Probity, fallback Attesta) and the clearance steps that must happen before any spend
 - `db/migrations/0003_consent_grant.sql` and `db/tests/rls_consent_grant.sql` (C-01..C-12): scoped grants with write-once scope, immutable basis, forward-only status, withdrawal kept, guardian grants requiring evidence, and the deliberate allowance for consent recorded over a refusal. Executed locally and in CI
 - `docs/architecture/stakeholders.md`: thirty-six stakeholder roles with what each gives, needs and is missing; ranked gap list; and a consent model separating relationship, authority and assent
 - `ConsentGrant` in the domain model — scoped grants per goal, treatment, activity, restriction or sharing, with `assent` recorded even when absent or refused
