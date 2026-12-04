@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **ADR-0009: toolchain and AI boundaries.** Lovable generates the GUI into Git and does not host PHI; Claude writes backend code in pull requests; the owner merges; AI may not decide care, capacity, reportability or rule activation
+- `docs/architecture/devsecops.md`: pipeline stages and gates from pre-commit to production, the non-negotiables, a maturity ladder, and an explicit allowed/forbidden table for AI
+- Source rows S77 (Lovable security page: SOC 2 and ISO 27001 claimed, no HIPAA/BAA) and S78 (GitHub Actions OIDC)
 - **ADR-0008: the product is Cairn.** Brand accepted; repository slug stays `idd`; "IDD" remains a keyword, never the brand. Adoption is conditional on a knockout search in classes 9 and 42 before external use
 - `scripts/check_sources.py` and a CI step: any URL in `docs/`, `rules/` or `model/` without a row in the source register fails the build
 - Source rows S66..S75 for the vendor category audit behind the naming study

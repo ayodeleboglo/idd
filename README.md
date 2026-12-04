@@ -29,6 +29,7 @@ The architecture is **rule-based**: a jurisdiction-neutral core plus a versioned
 | Understand what is being built and why | [docs/architecture/ooad.md](docs/architecture/ooad.md) |
 | See who is affected, and how consent is scoped | [docs/architecture/stakeholders.md](docs/architecture/stakeholders.md) |
 | See why the product is not called "idd" | [docs/product/naming.md](docs/product/naming.md) |
+| Understand the pipeline and where AI is allowed | [docs/architecture/devsecops.md](docs/architecture/devsecops.md) |
 | See the decisions and their rationale | [docs/architecture/adr/](docs/architecture/adr/) |
 | Trace regulation to requirement | [docs/compliance/regulatory-matrix.md](docs/compliance/regulatory-matrix.md) |
 | Check a source or a claim | [docs/architecture/sources.md](docs/architecture/sources.md) |

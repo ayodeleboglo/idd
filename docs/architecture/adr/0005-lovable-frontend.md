@@ -1,6 +1,6 @@
 # ADR-0005: Lovable for the GUI, scoped to prototype and non-PHI
 
-- **Status:** Accepted (provisional)
+- **Status:** Accepted; scoped further by [ADR-0009](0009-toolchain-and-ai-boundaries.md) (Lovable generates the GUI, GCP hosts it) (provisional)
 - **Date:** 2026-12-04
 - **Deciders:** Owner
 - **Related:** [ADR-0004](0004-modular-monolith.md), [ADR-0006](0006-hosting-and-phi-boundary.md), [../../quality/vv-plan.md](../../quality/vv-plan.md#8-third-party-and-generated-code)
