@@ -58,8 +58,14 @@ jobs:
       - name: Apply RLS migration
         run: psql -v ON_ERROR_STOP=1 -f db/migrations/0002_rls_person_plan_version.sql
 
+      - name: Apply consent grant migration
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/0003_consent_grant.sql
+
       - name: Run isolation tests
         run: psql -v ON_ERROR_STOP=1 -f db/tests/rls_person_plan_version.sql
+
+      - name: Run consent grant tests
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/rls_consent_grant.sql
 
       - name: Negative control (disable RLS, expect failure)
         run: |
@@ -70,3 +76,13 @@ jobs:
           fi
           echo "Suite failed as expected with RLS disabled."
           psql -c "ALTER TABLE person ENABLE ROW LEVEL SECURITY; ALTER TABLE person FORCE ROW LEVEL SECURITY;"
+
+      - name: Negative control (consent grant RLS disabled, expect failure)
+        run: |
+          psql -c "ALTER TABLE consent_grant DISABLE ROW LEVEL SECURITY;"
+          if psql -v ON_ERROR_STOP=1 -f db/tests/rls_consent_grant.sql; then
+            echo "::error::Consent suite passed with RLS disabled; the suite cannot fail"
+            exit 1
+          fi
+          echo "Consent suite failed as expected with RLS disabled."
+          psql -c "ALTER TABLE consent_grant ENABLE ROW LEVEL SECURITY; ALTER TABLE consent_grant FORCE ROW LEVEL SECURITY;"

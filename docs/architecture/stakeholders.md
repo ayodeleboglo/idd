@@ -115,6 +115,8 @@ ConsentGrant
   evidence_ref       text?           -- signed form, meeting minute, court order
 ```
 
+The table is in `db/migrations/0003_consent_grant.sql` with tests C-01 to C-12, including the case that matters most: a guardian's consent recorded over the person's refusal is storable, and a guardian's consent with no evidence is not.
+
 Rules that follow from it:
 
 1. **Scope is explicit.** "Guardian consents" is not a fact the system stores; "guardian consents to this goal, from this date, on this basis" is.

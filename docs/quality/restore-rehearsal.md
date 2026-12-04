@@ -120,12 +120,23 @@ Delete the instance the same day. Record in the evidence table: backup id, start
 
 ## 5.6 A trap worth knowing before the drill
 
-`FORCE ROW LEVEL SECURITY` applies to the table owner. So a `pg_dump` run as the (non-superuser) owner with no `app.tenant_id` set will export **zero rows and exit successfully**. The backup mechanism is not affected — Cloud SQL backups are taken below the database role layer — but any manual export, warehouse sync or copy-to-staging built on `pg_dump` will silently produce an empty file.
+Measured locally on 2026-12-04, not assumed:
 
-Two consequences:
+| Attempt | Result |
+|---|---|
+| `pg_dump -U <non-superuser owner> -t person` | **Fails loudly**: `query would be affected by row-level security policy for table "person"`, non-zero exit. `pg_dump` sets `row_security = off`, and PostgreSQL refuses rather than export a filtered table |
+| Same dump with `--enable-row-security` | **Exits 0 and exports zero rows**, silently, because no tenant context is set |
+| Same dump as superuser | 2 of 2 rows exported |
 
-- Export jobs need a dedicated role with `BYPASSRLS`, logged and reviewed, or a superuser connection through a controlled path. That is a real privilege and should look like one.
-- This is also why §5.3 step 7 checks row counts rather than trusting the restore command's exit code. A successful restore of an empty database is still a successful restore.
+So the danger is not the default: it fails, loudly, which is the right failure. The danger is the plausible-looking fix. `--enable-row-security` is exactly what a search result or an error message hint suggests, it makes the error go away, and it produces an empty or single-tenant file that looks like a successful backup.
+
+Consequences:
+
+- Export and warehouse-sync jobs use a dedicated `BYPASSRLS` role, logged and reviewed. That is a real privilege and should look like one.
+- Any script that dumps tenant tables must assert a row count against the source before it reports success. An exit code is not evidence.
+- Cloud SQL automated backups are taken below the role layer, so this affects exports and copies, not the backups the drill restores.
+
+This corrects an earlier claim in this repository that the default dump silently returns zero rows. It does not; it errors. The silent case requires the flag.
 
 ## 6. Silo variant
 
@@ -176,7 +187,23 @@ If a check fails, the rehearsal has succeeded at its job. Do not delete the inst
 | Restore slower than the target RTO | Re-measure with a larger tier before changing the promise; do not change the promise to match an untuned rehearsal |
 | Backup missing or unlisted | Escalate immediately; a retention configuration that drops backups silently is worse than none |
 
-## 10. Rehearsal log
+## 10. Local procedural dry run, 2026-12-04
+
+Not the Cloud SQL rehearsal. No Cloud SQL instance exists. This ran the procedure's *checks* against a local PostgreSQL 18.6 instance to prove the checks themselves work, and to measure the small-dataset floor.
+
+| Step | Result |
+|---|---|
+| Backup of test database (`pg_dump -Fc`) | Succeeded |
+| Restore into a fresh database (`pg_restore --no-owner`) | Succeeded in **1 second** on a 3-table, 5-row dataset. This number says nothing about production and must not be quoted as one |
+| RLS after restore | `relrowsecurity` and `relforcerowsecurity` true on `person`, `plan_version`, `consent_grant` |
+| Policies after restore | 3 tenant policies present |
+| Row counts after restore | `person` 2, `consent_grant` 3 — matched the source |
+| Role privileges after restore | `app_rw` retained no `BYPASSRLS`; grants came from the dump |
+| Export trap | Reproduced; see §5.6 |
+
+What this does not cover: Cloud SQL backup mechanics, point-in-time recovery, instance creation time, network path, `cloudsqlsuperuser` behaviour, or anything at production data size. RR-01 stands.
+
+## 11. Rehearsal log
 
 | Date | Environment | Result | Reason / note |
 |---|---|---|---|
@@ -184,7 +211,7 @@ If a check fails, the rehearsal has succeeded at its job. Do not delete the inst
 
 The row stays until a real run replaces it. A log that only records successes is a marketing document.
 
-## 11. Open items
+## 12. Open items
 
 | ID | Item |
 |---|---|

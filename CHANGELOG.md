@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `docs/product/naming.md`: category audit, weighted criteria, scored shortlist, recommendation (Cairn, runner-up Probity, fallback Attesta) and the clearance steps that must happen before any spend
+- `db/migrations/0003_consent_grant.sql` and `db/tests/rls_consent_grant.sql` (C-01..C-12): scoped grants with write-once scope, immutable basis, forward-only status, withdrawal kept, guardian grants requiring evidence, and the deliberate allowance for consent recorded over a refusal. Executed locally and in CI
 - `docs/architecture/stakeholders.md`: thirty-six stakeholder roles with what each gives, needs and is missing; ranked gap list; and a consent model separating relationship, authority and assent
 - `ConsentGrant` in the domain model — scoped grants per goal, treatment, activity, restriction or sharing, with `assent` recorded even when absent or refused
 - `Home` and `WorkOrder` so facilities staff can be given location-scoped access with no access to care records
@@ -62,6 +64,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `cloud-services.md` gains a nine-item open list (CS-01 to CS-09) covering isolation on the managed instance, restore duration, silo cost and `pg_dump` under forced RLS
+- **Corrected:** the claim that `pg_dump` silently exports zero rows under forced RLS was wrong. Measured: the default dump fails loudly; `--enable-row-security` exits 0 and exports zero rows silently. CS-05, restore-rehearsal §5.6 and `db/README.md` now carry the measurement
+- Restore rehearsal gains a local procedural dry run (1 second on a 5-row dataset, RLS and policies intact) explicitly labelled as not the Cloud SQL rehearsal
 - Restore rehearsal recorded as **not run**, with the blocker stated; the log keeps the row until a real run replaces it
 - RLS specification gains an execution log, including the PostgreSQL 16 versus 18 parity caveat
 - `cloud-services.md` gains §2.4 separating verified from merely written claims, including Terraform validation results and the absence of any apply
