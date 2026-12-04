@@ -61,6 +61,7 @@ The Identity Platform footnote is the reason the mobile auth design is what it i
 | A source, link or citation | A row in [docs/architecture/sources.md](docs/architecture/sources.md), **in the same commit** as the claim that uses it. `scripts/check_sources.py` fails CI on an unregistered URL, and it does not care that you meant to add it later |
 | A regulatory claim | [docs/compliance/regulatory-matrix.md](docs/compliance/regulatory-matrix.md) plus a row in [sources.md](docs/architecture/sources.md) with a verification label |
 | A decision that changes the design | A new ADR that supersedes an existing one; never an edit in place |
+| A change to `main` | Short-lived branch and a pull request. `main` is protected; required checks and a CODEOWNERS review gate it ([branching-and-review.md](docs/architecture/branching-and-review.md)) |
 | Toolchain or AI-boundary question | [docs/architecture/devsecops.md](docs/architecture/devsecops.md) and [ADR-0009](docs/architecture/adr/0009-toolchain-and-ai-boundaries.md) |
 | A schema or policy change | `db/migrations/` with a matching assertion in `db/tests/`; CI runs both against PostgreSQL 16 |
 | A testable behaviour | [docs/quality/](docs/quality/) and a requirement ID in [model/sysml/idd-platform.sysml](model/sysml/idd-platform.sysml) |

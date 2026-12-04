@@ -18,14 +18,9 @@
 name: Model & Rules Validation
 
 on:
+  # Deliberately unfiltered on pull requests: this workflow is a required check,
+  # and a path-filtered required check leaves every unrelated PR pending forever.
   pull_request:
-    paths:
-      - 'rules/**'
-      - 'model/**'
-      - 'docs/architecture/**'
-      - 'docs/compliance/**'
-      - 'scripts/validate_rules.py'
-      - '.github/workflows/model-validate.yml'
   push:
     branches: [main]
     paths:

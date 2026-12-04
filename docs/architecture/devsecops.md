@@ -73,6 +73,7 @@ Deliberately excluded for now: Kubernetes, a service mesh, a self-hosted runner,
 
 ## 4. Non-negotiables
 
+0. **Branch protection is on, and the rules are configuration rather than workflow.** See [branching-and-review.md](branching-and-review.md): Actions supplies checks, protection requires them, CODEOWNERS requires the review. None of the three does another's job.
 1. **No long-lived cloud credentials** in GitHub, ever. WIF only (S78), and a break-glass service account that is logged when used.
 2. **Humans merge.** Required checks plus one approval; a model may open a PR and may review one, but it never merges and never approves.
 3. **Migrations are their own gate.** Expand, deploy, backfill, contract — never a destructive change in the same step as a deploy.
@@ -130,7 +131,7 @@ The blunt version: **AI writes code faster, and that is the whole benefit.** It 
 | ID | Item |
 |---|---|
 | DSO-01 | Workload Identity Federation is described, not configured; no GCP project exists to configure it against |
-| DSO-02 | Lovable's export path into Git is unverified. If generated code cannot be exported cleanly, ADR-0009's boundary does not hold and the GUI decision needs reopening |
+| DSO-02 | Lovable's export path into Git is unverified and untested: no workspace exists here. Protocol and harness in [../quality/lovable-export-review.md](../quality/lovable-export-review.md); the boundary in ADR-0009 does not hold until one real screen exports cleanly |
 | DSO-03 | CodeQL, SBOM signing and container scanning are recommendations until there is an image to scan |
 | DSO-04 | Nobody has triaged a SAST finding yet; a scanner nobody reads is a compliance ornament |
 | DSO-05 | AI provenance is optional (`Assisted-by:` trailer suggested, not required); decide before the first AI-written production commit |

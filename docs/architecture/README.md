@@ -9,14 +9,15 @@
 3. [ooad.md](ooad.md) — object-oriented analysis and design: actors, domain model, rule metamodel, lifecycles, components, traceability.
 4. [ooad-l4.md](ooad-l4.md) — operations, invariants, physical schema, API contracts, error taxonomy.
 5. [../compliance/regulatory-matrix.md](../compliance/regulatory-matrix.md) — regulation to requirement to rule, with verification status.
-6. [devsecops.md](devsecops.md) — pipeline stages, gates, and where AI is allowed and forbidden.
-7. [cloud-services.md](cloud-services.md) — which managed services, what they cost, and where the free tier stops.
-8. [adr/](adr/) — decisions, each with the option rejected and why.
-9. [sources.md](sources.md) — where every claim came from, and what is still unverified.
-10. [../quality/tenancy-isolation-tests.md](../quality/tenancy-isolation-tests.md) — the test specification for tenant isolation (V-1).
-11. [../quality/restore-rehearsal.md](../quality/restore-rehearsal.md) — the restore procedure and its ten checks.
-12. [../quality/README.md](../quality/README.md) — standards adopted, and explicitly not adopted.
-13. [../reviews/ai-handoff.md](../reviews/ai-handoff.md) — the brief given to outside reviewers (`../reviews/contributions/` holds their responses).
+6. [branching-and-review.md](branching-and-review.md) — branches, required checks, CODEOWNERS, and which model may judge what. Not a wiki, and not a model-run gate.
+7. [devsecops.md](devsecops.md) — pipeline stages, gates, and where AI is allowed and forbidden.
+8. [cloud-services.md](cloud-services.md) — which managed services, what they cost, and where the free tier stops.
+9. [adr/](adr/) — decisions, each with the option rejected and why.
+10. [sources.md](sources.md) — where every claim came from, and what is still unverified.
+11. [../quality/tenancy-isolation-tests.md](../quality/tenancy-isolation-tests.md) — the test specification for tenant isolation (V-1).
+12. [../quality/restore-rehearsal.md](../quality/restore-rehearsal.md) — the restore procedure and its ten checks.
+13. [../quality/README.md](../quality/README.md) — standards adopted, and explicitly not adopted.
+14. [../reviews/ai-handoff.md](../reviews/ai-handoff.md) — the brief given to outside reviewers (`../reviews/contributions/` holds their responses).
 
 ## Artifacts
 

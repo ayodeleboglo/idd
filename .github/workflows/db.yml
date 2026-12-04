@@ -11,10 +11,9 @@
 name: Database
 
 on:
+  # Unfiltered on pull requests because this is a required check: a filtered
+  # workflow simply does not report, and the PR waits forever.
   pull_request:
-    paths:
-      - 'db/**'
-      - '.github/workflows/db.yml'
   push:
     branches: [main]
     paths:

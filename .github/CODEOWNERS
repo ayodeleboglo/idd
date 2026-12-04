@@ -1,58 +1,22 @@
-# CODEOWNERS
+# CODEOWNERS — who must review what.
 #
-# WHY THIS FILE EXISTS:
-# CODEOWNERS ensures the right people review the right changes. Without it, the
-# wrong people approve changes to sensitive areas, and nobody is accountable when
-# something breaks.
+# Why every line is the same person: there is one owner. The file exists now so
+# the rule is in force before product code arrives, and so a second reviewer is
+# added by editing one line rather than by remembering to configure something.
 #
-# RULES:
-# - Patterns are matched from top to bottom; the LAST matching pattern wins
-# - Use @org/team-name for teams, @username for individuals
-# - A CODEOWNERS entry means: this person MUST approve PRs touching these files
-#
-# PROJECT-SPECIFIC NOTE:
-# `rules/` encodes legal obligations. A named regulatory owner per jurisdiction
-# must approve rule changes before they can become active. Until those owners are
-# appointed (see rules/README.md), the repository owner holds approval and every
-# rule stays `draft`.
+# CODEOWNERS requests a review; branch protection makes it required. Neither is
+# a GitHub Actions workflow. Workflows supply the checks that protection
+# requires; they do not gate the merge by themselves.
 
-# Default: repository owner reviews everything unless overridden below
-*                                   @ayodeleboglo
+*                           @ayodeleboglo
 
-# Rules encode regulatory obligations - changes are compliance decisions, not
-# documentation edits. CI (model-validate.yml) blocks active rules that cite
-# unverified sources.
-rules/                              @ayodeleboglo
-docs/compliance/                    @ayodeleboglo
-
-# Architecture decisions and models
-docs/architecture/                  @ayodeleboglo
-model/                              @ayodeleboglo
-
-# Security-sensitive files
-.gitleaks.toml                      @ayodeleboglo
-.github/workflows/security.yml      @ayodeleboglo
-.github/workflows/ci.yml            @ayodeleboglo
-.github/workflows/model-validate.yml @ayodeleboglo
-SECURITY.md                         @ayodeleboglo
-docs/SECURITY-RUNBOOK.md            @ayodeleboglo
-
-# Process documents
-docs/SDLC.md                        @ayodeleboglo
-CONTRIBUTING.md                     @ayodeleboglo
-docs/reviews/                       @ayodeleboglo
-
-# Environment and secrets configuration
-.env.example                        @ayodeleboglo
-
-# Dependency management (uncomment as the stack lands)
-# package.json                      @ayodeleboglo
-# package-lock.json                 @ayodeleboglo
-# requirements.txt                  @ayodeleboglo
-# pyproject.toml                    @ayodeleboglo
-
-# INSTRUCTIONS FOR CUSTOMISATION:
-# 1. Add a regulatory owner per jurisdiction to rules/README.md
-# 2. When teams form, replace @ayodeleboglo with the team handle in the relevant block
-# 3. Uncomment and assign the infra block once infrastructure exists
-# 4. Add project-specific sensitive paths (auth modules, billing code) as they appear
+# Paths where a mistake is expensive and review should be slow, listed explicitly
+# so the intent survives a future reader who assumes * covers everything.
+/rules/                     @ayodeleboglo
+/db/migrations/             @ayodeleboglo
+/db/tests/                  @ayodeleboglo
+/infra/terraform/           @ayodeleboglo
+/.github/workflows/         @ayodeleboglo
+/.github/CODEOWNERS         @ayodeleboglo
+/docs/compliance/           @ayodeleboglo
+/docs/architecture/adr/     @ayodeleboglo
