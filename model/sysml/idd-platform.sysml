@@ -93,13 +93,39 @@ package IDDSupportPlatform {
     }
 
     requirement def IncidentCaptureAndFiling {
-        doc /* The system captures incidents offline-capable, persists before
-               validation, evaluates jurisdiction obligations on submission and
-               on reclassification, and records each regulatory filing with
-               actor, time and reference. */
+        doc /*
+         * REQ-004 — Incident capture, review and regulatory filing.
+         *
+         * The system shall:
+         *   E-1  capture an incident from a mobile client with no network connection,
+         *        and persist it locally until transmission succeeds;
+         *   E-2  persist the incident on the server before evaluating any rule, so a
+         *        validation failure prompts for missing information without discarding
+         *        the report (a safety report must never be lost to a form error);
+         *   E-3  pre-fill what the system already knows (person, shift, location, time,
+         *        reporter, jurisdiction-programme binding) and never ask the reporter to
+         *        re-key it;
+         *   E-4  offer only the incident categories defined for the person's jurisdiction
+         *        and programme, never a global category list;
+         *   E-5  evaluate the jurisdiction rule set on submission AND on every
+         *        reclassification, because a category can change after review and a
+         *        filing obligation may exist only after that change;
+         *   E-6  record each regulatory filing as a first-class record: channel used,
+         *        who filed, when, and the reference returned;
+         *   E-7  monitor every deadline it creates and escalate a breach without a human
+         *        trigger, treating a missed regulatory deadline as a system defect;
+         *   E-8  retain the category and rules version in force at the time of the
+         *        incident, so a historical incident is judged by the rules of its date.
+         *
+         * Boundary: the system does not decide whether an incident is reportable in a
+         * legal sense. It applies the agency's configured reading of the regulation and
+         * routes the decision to a human role. Legal reportability is the agency's call.
+         */
         attribute id : String = "REQ-004";
-        attribute source : String = "S21 Part 624; S22 Part 625; S24 IRMA";
-        attribute verification : String = "test, rule tests";
+        attribute source : String = "S21 Part 624; S22 Part 625; S24 IRMA; S31 DC14; S32 NJ guide; S39 DT101";
+        attribute verification : String = "test, rule tests, integration test (filing adapter)";
+        attribute priority : String = "critical";
+        attribute rationale : String = "Missed or late incident reporting is the highest-severity failure mode in this domain: it is a regulatory breach, a safeguarding failure and a liability exposure at once.";
     }
 
     requirement def ScopedAccess {
@@ -143,6 +169,79 @@ package IDDSupportPlatform {
         attribute verification : String = "demonstration";
     }
 
+    requirement def IncidentLevelClassification {
+        doc /*
+         * REQ-010 — Jurisdiction-specific incident classification and deadlines.
+         *
+         * Levels, their definitions and their deadlines differ between jurisdictions and
+         * must not be a global enum in code. New York and New Jersey already differ:
+         * New Jersey defines A+, A and B levels with distinct clocks; New York's
+         * categories come from a different instrument entirely.
+         *
+         * The system shall:
+         *   L-1  store the level set and deadline clocks as jurisdiction configuration;
+         *   L-2  compute a deadline from the level plus the jurisdiction's stated clock
+         *        (incident time or discovery time — these are not interchangeable);
+         *   L-3  where two official documents describe the same level differently,
+         *        surface the conflict as a configuration decision rather than picking one
+         *        silently. New Jersey Level B currently has exactly this problem
+         *        (S32: following day; S33: within 24 hours of learning);
+         *   L-4  keep the level used at filing with the incident, immutably.
+         */
+        attribute id : String = "REQ-010";
+        attribute source : String = "S32 NJ quick guide; S33 NJ care management; S21 NY Part 624";
+        attribute verification : String = "test, rule tests";
+        attribute priority : String = "critical";
+    }
+
+    requirement def NotificationFanOut {
+        doc /*
+         * REQ-011 — Notification obligations, including time-bound guardian contact.
+         *
+         * The system shall:
+         *   N-1  derive the notification set from jurisdiction, level and role rather than
+         *        hardcoding recipients;
+         *   N-2  support time-bound notifications, at minimum guardian contact within two
+         *        hours where the jurisdiction requires it (New Jersey, S32/S35);
+         *   N-3  record delivery attempts and outcomes, because "we told the guardian" is a
+         *        claim the agency must evidence;
+         *   N-4  support an immediate phone-call obligation where the jurisdiction requires
+         *        one (abuse hotline, S32), recording who called, when and to which number;
+         *   N-5  never treat a failed notification as delivered; a failed notification
+         *        raises an alert rather than closing the obligation.
+         */
+        attribute id : String = "REQ-011";
+        attribute source : String = "S32 NJ quick guide; S35 Stephen Komninos' Law; S22 NY Part 625";
+        attribute verification : String = "test";
+        attribute priority : String = "critical";
+    }
+
+    requirement def FilingChannelAdapter {
+        doc /*
+         * REQ-012 — Channel-specific regulatory filing.
+         *
+         * Filing mechanisms differ and are not interchangeable: New Jersey routes initial
+         * reports to ORM through UpDoc and follow-ups to NJIRMS where the agency has
+         * access (S30, S36, S37); New York files through IRMA (S24). No public API is
+         * documented for either in this project's research.
+         *
+         * The system shall:
+         *   F-1  implement filing as a per-jurisdiction adapter, so a new channel is a new
+         *        adapter and not a change to the incident domain;
+         *   F-2  support assisted filing (prepare, guide, confirm) where no API exists,
+         *        recording the human who filed and the reference returned;
+         *   F-3  record channel, timestamp, filer and reference for every filing;
+         *   F-4  never mark an incident filed on a failed submission, and never silently
+         *        drop a filing attempt;
+         *   F-5  keep filing status independent of review status, because an incident can
+         *        be reviewed and not yet filed, or filed and still open.
+         */
+        attribute id : String = "REQ-012";
+        attribute source : String = "S24 IRMA; S30/S36/S37 NJ UpDoc and NJIRMS";
+        attribute verification : String = "test, integration test";
+        attribute priority : String = "high";
+    }
+
     // ---------------------------------------------------------------------
     // Requirement usages and satisfy links
     // ---------------------------------------------------------------------
@@ -151,6 +250,9 @@ package IDDSupportPlatform {
     requirement supportedDecisionMaking : SupportedDecisionMaking;
     requirement planVersionIntegrity : PlanVersionIntegrity;
     requirement incidentCapture : IncidentCaptureAndFiling;
+    requirement incidentLevelClassification : IncidentLevelClassification;
+    requirement notificationFanOut : NotificationFanOut;
+    requirement filingChannelAdapter : FilingChannelAdapter;
     requirement scopedAccess : ScopedAccess;
     requirement auditTrail : AuditTrail;
     requirement outcomeRollup : OutcomeRollup;
@@ -162,6 +264,9 @@ package IDDSupportPlatform {
         satisfy supportedDecisionMaking;
         satisfy planVersionIntegrity;
         satisfy incidentCapture;
+        satisfy incidentLevelClassification;
+        satisfy notificationFanOut;
+        satisfy filingChannelAdapter;
         satisfy scopedAccess;
         satisfy auditTrail;
         satisfy outcomeRollup;
@@ -172,7 +277,16 @@ package IDDSupportPlatform {
     // ---------------------------------------------------------------------
     // Notes
     // ---------------------------------------------------------------------
-    // REQ-004 is the requirement most likely to change: the OPWDD filing
-    // mechanism (assisted entry vs API to IRMA) is undecided, and the
-    // notification deadline is unconfirmed. See open items O-02 and O-05.
+    // REQ-004 is expanded here because it is the requirement carrying the highest
+    // severity: a missed or late report is a regulatory breach and a safeguarding
+    // failure at once. Its E-5 clause (re-evaluate on reclassification) exists because
+    // classification is not a one-time form field - that is where real systems fail.
+    //
+    // REQ-010 and REQ-012 exist because New Jersey research showed that level sets,
+    // deadline clocks and filing channels differ structurally from New York, not just
+    // in values. That is evidence for the rule base, and it is why neither can be a
+    // global enum in code.
+    //
+    // Known contradiction: NJ Level B is described differently by S32 and S33.
+    // It is recorded as a configuration decision (L-3), not resolved here.
 }

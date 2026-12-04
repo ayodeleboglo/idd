@@ -32,6 +32,8 @@ One system in which a DSP sees, for the person in front of them, what the plans 
 | D4 | Modular monolith, append-only plan versions | [ADR-0004](adr/0004-modular-monolith.md) |
 | D5 | Standards baseline: HIPAA Security Rule + NIST SP 800-66, Part 11-style audit trail as benchmark, FHIR-shaped data, CRPD as rights baseline, CQL-style outcomes | [ooad §9](#9-standards-baseline) |
 | D6 | Rules prompt, require, notify, escalate. Never decide care | [rules/README.md](../../rules/README.md) |
+| D7 | Lovable for GUI prototypes only, synthetic data, no direct database | [ADR-0005](adr/0005-lovable-frontend.md) |
+| D8 | Free-tier hosting for synthetic prototypes; PHI only on BAA-covered paid configuration | [ADR-0006](adr/0006-hosting-and-phi-boundary.md) |
 
 ### 1.5 Value stream (why anyone pays)
 
@@ -699,6 +701,10 @@ Full sources and verification status: [sources.md](sources.md). Nothing in this 
 | O-07 | Confirm decision to exclude participant-facing portal from v1 | Product Owner | No |
 | O-08 | Rule conflict/precedence model when one person is under two jurisdictions | Engineering | No |
 | O-09 | Licensing: repository is public and currently unlicensed | Owner | Yes, before outside reuse |
+| O-10 | NJ Level B clock contradiction (S32 versus S33) blocks NJ-INC rules | Compliance | Yes, for NJ |
+| O-11 | No documented NJ or NY filing API; assisted filing assumed until confirmed | Engineering + compliance | Yes, before UC-07 build |
+| O-12 | Confirm BAA-eligible Google services and real production cost (H-01, H-04) | Owner | Yes, before any PHI |
+| O-13 | Confirm no PHI reaches Lovable previews or free-tier services (H-02, H-03) | Owner | Yes, before any demo with realistic data |
 
 ---
 

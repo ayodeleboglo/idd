@@ -17,6 +17,9 @@
 | REQ-007 | Outcomes roll up to a quality-of-life framework per person and per programme | Test |
 | REQ-008 | Core entities map to FHIR resources for later exchange | Design review |
 | REQ-009 | A new jurisdiction is added by configuration and rules only, with no code change | Demonstration |
+| REQ-010 | Incidents are classified against the jurisdiction's level set, and each level carries its own reporting deadline computed from that jurisdiction's stated clock | Test + rule tests |
+| REQ-011 | Notifications fan out per jurisdiction and per level, including guardian notification within the timeframe the jurisdiction sets, with delivery attempt evidence retained | Test |
+| REQ-012 | Regulatory filing is channel-specific (per-jurisdiction adapter), records the channel used and the reference returned, and never silently drops a failed filing | Test + integration test |
 
 ## Matrix
 
@@ -37,17 +40,26 @@
 | S41 CQL POM | Outcome measurement framework | REQ-007 | `OutcomeIndicator` | — | Roll-up test | Identified |
 | S42 Schalock / Verdugo | Eight quality-of-life domains | REQ-007 | Outcome framework selection | — | Framework mapping | Unverified |
 | S54 HL7 FHIR | Interoperable shape for health data | REQ-008 | Entity-to-resource mapping | — | Mapping review | Identified |
-| S30–S32 NJ / PA | Incidents, licensing, billing | REQ-004, REQ-009 | Empty rule folders | — | — | Not researched |
+| S31, S72 NJ DC #14 + quick guide | All incidents reported by provider staff within the jurisdiction's timeframes; mandatory reporter duty | REQ-004 | Incident lifecycle, mandatory-reporter attestation on submission | NJ-INC rules not written | — | Identified |
+| S32, S33 NJ levels | Incident levels A+/A/B with different deadlines: A+ immediate, A by close of business (next day if night, holiday or weekend), B per the jurisdiction's clock | REQ-010 | `Incident.level`, deadline computed from level and discovery time | NJ-INC-001 (planned) | Level/deadline tests | Identified; **Level B clock contradicted between S32 and S33** |
+| S32, S35 NJ guardian notice | Guardian notified in person or by phone within two hours of all incidents (Stephen Komninos' Law) | REQ-011 | Notification action with `deadline: PT2H`, delivery evidence | NJ-INC-002 (planned) | Two-hour notification test | Identified |
+| S32 NJ emergency | 911 called in a life-threatening emergency (Danielle's Law) | REQ-011 | Immediate-action field plus escalation alert | NJ-INC-003 (planned) | — | Identified |
+| S32, S35 NJ abuse hotline | Abuse, neglect and exploitation reported to DDD by telephone immediately, hotline 1-800-832-9173 | REQ-011 | Phone-call action type with number and time recorded | NJ-INC-004 (planned) | — | Identified |
+| S30, S36, S37 NJ filing channel | Initial IRs to ORM via DDD UpDoc; follow-up to NJIRMS where the agency has access, otherwise UpDoc | REQ-012 | Filing adapter per channel; channel and reference stored | NJ-INC-005 (planned) | Adapter test | Identified; no API documented, assisted entry assumed |
+| S39 NJ death reporting | Deaths reportable under Administrative Order 2:05 via code DT101, same business day | REQ-004, REQ-010 | Category code DT101 seeded per jurisdiction; same-day deadline | NJ-INC-006 (planned) | — | Identified |
+| S34 NJ 10:44A-2.2 | Licensee procedure manual must document reporting and investigation procedures, with hotline and UIR coordinator contacts posted | — | Organisational obligation, not a software control; the system can evidence it | — | — | Identified; out of software scope |
+| S45, S46 PA | Incidents, licensing, billing | REQ-004, REQ-009 | Empty rule folder | — | — | Not researched |
 | — | Jurisdiction independence as acceptance test | REQ-009 | Rule + config layering | All | Fourth-jurisdiction demo | Design commitment |
 
 ## Known gaps
 
 1. **NY incident deadline** is `TBD`. Until confirmed, `NY-INC-001` is `draft` and disabled. Guessing it would be worse than leaving it disabled.
 2. **IRMA filing mechanism** is unknown. The design supports both assisted entry and API, but the decision blocks UC-07 implementation.
-3. **NJ and PA** have no researched obligations; no rules may be written.
+3. **New Jersey** is now researched at source level (S30–S44), but two blockers remain before any NJ rule becomes active: the Level B clock is described differently by S32 (following day after the incident) and S33 (within 24 hours of learning), and no NJ filing API is documented, so filing is assumed to be assisted entry into UpDoc or NJIRMS. **Pennsylvania** is still unresearched.
 4. **HCBS rights modification** is identified but not pinpointed to a provision, so no rule exists yet.
-5. **EVV applicability** to these service types is unconfirmed; EVV is out of v1 scope but would change the shift model if in scope.
-6. **Schalock/Verdugo and CQL indicator mapping** is unbuilt; REQ-007 is satisfied in structure only.
+5. **NJ county routing** (which ORM sub-unit receives a report) depends on the county of occurrence and the supervising entity. That is configuration data the agency must supply, not something to infer.
+6. **EVV applicability** to these service types is unconfirmed; EVV is out of v1 scope but would change the shift model if in scope.
+7. **Schalock/Verdugo and CQL indicator mapping** is unbuilt; REQ-007 is satisfied in structure only.
 
 ## Process
 

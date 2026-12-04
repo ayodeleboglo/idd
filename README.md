@@ -31,6 +31,8 @@ The architecture is **rule-based**: a jurisdiction-neutral core plus a versioned
 | Understand how we build software | [docs/SDLC.md](docs/SDLC.md) |
 | Contribute code or docs | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Review the design as an outside model or researcher | [docs/reviews/ai-handoff.md](docs/reviews/ai-handoff.md) |
+| Add my own review as a model or outsider | [docs/reviews/contributions/](docs/reviews/contributions/) |
+| Understand the engineering and quality standards | [docs/quality/README.md](docs/quality/README.md) |
 
 ---
 
@@ -80,8 +82,14 @@ New to the project? Read [docs/ONBOARDING.md](docs/ONBOARDING.md) after the arch
 │   │   └── adr/              # Architecture decision records
 │   ├── compliance/
 │   │   └── regulatory-matrix.md   # Regulation → requirement → rule trace
+│   ├── quality/
+│   │   ├── README.md         # Standards map: 15288, 12207, 29148, 1012, 29119, 25010
+│   │   ├── vv-plan.md        # Verification and validation plan
+│   │   └── regression-strategy.md  # Code and rule regression
 │   └── reviews/
-│       └── ai-handoff.md     # Brief for external AI/human reviewers
+│       ├── ai-handoff.md     # Brief for external AI/human reviewers
+│       ├── synthesis.md      # Author's synthesis of reviewer responses
+│       └── contributions/    # One file per outside review, with a template
 ├── model/
 │   ├── sysml/                # SysML v2 textual requirements model
 │   ├── vdml/                 # Value delivery model (illustrative XML)
@@ -110,12 +118,13 @@ Not yet committed; recorded here so reviews have something concrete to argue wit
 | Layer | Choice | Note |
 |---|---|---|
 | Client (DSP) | Mobile-first PWA, offline queue | Shifts happen in homes and community settings with poor connectivity |
+| Client prototypes | Lovable, synthetic data only | Prototype and UX exploration; never PHI, never a direct database ([ADR-0005](docs/architecture/adr/0005-lovable-frontend.md)) |
 | Client (admin) | Web app | Supervisors, clinicians, compliance, billing |
 | Backend | Modular monolith (Python) | Domain modules, not microservices at this scale |
 | Database | PostgreSQL | Versioned plans as immutable rows; see ADR-0004 |
 | Rules | Declarative rule sets in YAML/JSON, versioned | See ADR-0001 and `rules/README.md` |
 | Models | SysML v2 text in Git, VDML, UML/XMI | See ADR-0002 |
-| Hosting | HIPAA-eligible cloud, signed BAA | Required before any PHI exists |
+| Hosting | Google Cloud: free tier for synthetic prototypes only; paid HIPAA-eligible configuration under a signed BAA for anything real | Free tier cannot hold PHI ([ADR-0006](docs/architecture/adr/0006-hosting-and-phi-boundary.md)) |
 | Interop | FHIR-shaped data model; claims via clearinghouse later | Design target only |
 
 ---

@@ -52,19 +52,38 @@ Last reviewed: 2026-12-04. This register is maintained alongside changes to `rul
 
 ---
 
-## 4. Regulation — New Jersey and Pennsylvania
+## 4. Regulation — New Jersey (DDD)
+
+Researched 2026-12-04 from New Jersey Division of Developmental Disabilities (DDD) publications. The primary instruments are **Division Circular #14** (Reporting Unusual Incidents) and **N.J.A.C. 10:44A** (licensing standards for community residences), administered through DDD's Office of Risk Management (ORM).
+
+| # | Source | What it supports | Status |
+|---|---|---|---|
+| S30 | [DDD Incident Reporting](https://nj.gov/humanservices/ddd/providers/incident-reporting/) | Initial and follow-up incident reports go to ORM through DDD UpDoc | Read (page) |
+| S31 | [Division Circular #14](https://nj.gov/humanservices/ddd/documents/ddd%20web%20current/CIRCULARS/DC14.pdf) | Mandatory reporting duty for all provider employees; report to the applicable Regional UIR Coordinator; use the DDD Initial Incident Report form; provider agency reports for 10:44A/10:44C licensed settings | Identified (sections seen via excerpts, not read end to end) |
+| S32 | [Quick Reference Guide to Incident Reporting](https://www.nj.gov/humanservices/ddd/assets/documents/providers/incident-reporting-guide.pdf) | Incident levels and timeframes; guardian notification within two hours; 911 duty; ORM office routing by county; UpDoc submission; abuse hotline | **Read** |
+| S33 | [Basics of Care Management](https://www.nj.gov/humanservices/ddd/assets/documents/providers/abc-care-management-manual.pdf) | Level A+ immediate; Level A by close of business; Level B within 24 hours; support-coordinator versus provider reporting responsibility | Identified (excerpt) |
+| S34 | [N.J.A.C. 10:44A-2.2](https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-44A-2-2) | Licensee procedure manual must include unusual-incident reporting and investigation procedures, plus posted hotline and UIR coordinator contacts | Identified |
+| S35 | [Stephen Komninos' Law agency overview](https://www.nj.gov/humanservices/documents/Stephen%20Komninos'%20Law%20agency%20overview%2005-01-18.pdf) | Statutory duty on all DHS-funded, licensed or regulated staff to report abuse, neglect and exploitation; two-hour guardian notification; failure to report is an offence | Identified |
+| S36 | [UpDoc instructions](https://www.nj.gov/humanservices/ddd/assets/documents/providers/incident-reporting-updoc-instructions.pdf) | UpDoc is only for initial and follow-up IRs to ORM; not for CIMU, OOL or OI. Incident Reporting Units A/B, Home-Based, and Abuse Hotline | Identified |
+| S37 | [Support Coordination Update, August 2025](https://www.nj.gov/humanservices/ddd/assets/documents/providers/support-coordination-update-2025-08.pdf) | Agencies with NJIRMS access upload follow-up reports directly to NJIRMS; others use UpDoc | Identified |
+| S38 | [Division Circular #20](https://nj.gov/humanservices/ddd/assets/documents/circulars/DC20.pdf) | Definition of "unusual incident" (criminal action, injury, negligence, exploitation, abuse, clinical mismanagement, major unforeseen event) | Identified (definition quoted in excerpt) |
+| S39 | [DDD mortality review overview](https://www.nj.gov/humanservices/opia/documents/Overview%20of%20DDD%20Mortality%20Review%20Process%209.30.2026.pdf) | Deaths reportable under Administrative Order 2:05 via code DT101, submitted the same business day | Identified |
+| S44 | [Incident Reporting Units](https://www.nj.gov/humanservices/ddd/assets/documents/providers/incident-reporting-units.pdf) | Routing by setting type: licensed residence, day habilitation, home-based, non-approved provider | Identified |
+
+**Discrepancy to resolve before writing NJ rules.** Two DDD documents describe Level B differently: S32 says a Level B incident report is due "by the following day after the incident occurs", while S33 says Level B is due "within 24 hours of learning of the incident". Those are different clocks (incident date versus discovery date). This is exactly the kind of difference a rule must not paper over; it needs DDD clarification or the agency compliance team's reading, and until then any NJ rule citing a Level B deadline stays `draft`.
+
+**Also note.** New Jersey's reportable-incident taxonomy (A+, A, B), its routing (ORM sub-units by county and setting) and its channels (UpDoc, NJIRMS) differ structurally from New York's. That is evidence for the rule-base design rather than a problem: the same `Incident` entity carries different classification and obligation rules per jurisdiction.
+
+## 5. Regulation — Pennsylvania
 
 | # | Source | Status |
 |---|---|---|
-| S30 | NJ Division of Developmental Disabilities (DDD) — incident management and licensing | Not researched |
-| S31 | NJ Medicaid 1915(c) waiver and billing requirements | Not researched |
-| S32 | PA Office of Developmental Programs (ODP) — incident management, Chapter 6100 / 2380 / 2390 | Not researched |
+| S45 | PA Office of Developmental Programs (ODP) — incident management, Chapter 6100 and related licensing regulations | Not researched |
+| S46 | PA Medicaid waiver and billing requirements | Not researched |
 
-No rule set may be written for NJ or PA until these are read. Folders `rules/NJ/` and `rules/PA/` exist empty on purpose.
+No rule set may be written for PA until these are read.
 
----
-
-## 5. Rights and quality frameworks
+## 6. Rights and quality frameworks
 
 | # | Source | What it supports | Status |
 |---|---|---|---|
@@ -75,7 +94,7 @@ No rule set may be written for NJ or PA until these are read. Folders `rules/NJ/
 
 ---
 
-## 6. Modelling and interoperability standards
+## 7. Modelling and interoperability standards
 
 | # | Source | What it supports | Status |
 |---|---|---|---|
@@ -89,7 +108,7 @@ No rule set may be written for NJ or PA until these are read. Folders `rules/NJ/
 
 ---
 
-## 7. Vendor and commercial context
+## 8. Vendor and commercial context
 
 | # | Source | What it supports | Status |
 |---|---|---|---|
@@ -101,7 +120,7 @@ Commercial sources are recorded because they describe real constraints (for exam
 
 ---
 
-## 8. What this register does not establish
+## 9. What this register does not establish
 
 - **No legal advice.** Nothing here determines whether a rule is lawful, or which regulations bind a given agency.
 - **No compliance certification.** HIPAA, Part 11 and FHIR appear as design benchmarks; the product is not certified against any of them.

@@ -8,7 +8,8 @@
 2. [../compliance/regulatory-matrix.md](../compliance/regulatory-matrix.md) — regulation to requirement to rule, with verification status.
 3. [adr/](adr/) — decisions, each with the option rejected and why.
 4. [sources.md](sources.md) — where every claim came from, and what is still unverified.
-5. [../reviews/ai-handoff.md](../reviews/ai-handoff.md) — the brief given to outside reviewers (`../reviews/` also holds their responses).
+5. [../quality/README.md](../quality/README.md) — standards adopted, and explicitly not adopted.
+6. [../reviews/ai-handoff.md](../reviews/ai-handoff.md) — the brief given to outside reviewers (`../reviews/contributions/` holds their responses).
 
 ## Artifacts
 
@@ -24,6 +25,8 @@
 | Value delivery model | [../../model/vdml/idd-value-model.xml](../../model/vdml/idd-value-model.xml) | XML (illustrative, not OMG-conformant) | Draft |
 | Rule schema | [../../rules/schema/rule.schema.json](../../rules/schema/rule.schema.json) | JSON Schema 2020-12 | Validated in CI |
 | Rule set, New York | [../../rules/NY/incident.rules.yaml](../../rules/NY/incident.rules.yaml) | YAML | Example only, deadlines TBD |
+| Decisions | [adr/](adr/) | Markdown ADRs | 0001-0006 accepted |
+| V&V and regression position | [../quality/](../quality/) | Markdown | Planned, not executed |
 
 ## Diagram conventions
 

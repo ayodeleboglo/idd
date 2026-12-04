@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- New Jersey DDD incident research (S30-S44) and nine matrix rows: level-based deadlines, two-hour guardian notice, hotline duty, UpDoc/NJIRMS channels, DT101 death reporting, county routing, and the N.J.A.C. 10:44A-2.2 organisational obligation
+- Requirements REQ-010 (level classification), REQ-011 (notification fan-out) and REQ-012 (filing channel adapter), forced by the NJ research
+- REQ-004 expanded in the SysML model into eight shall-clauses with rationale and verification cases
+- `docs/quality/`: standards map (ISO/IEC/IEEE 15288, 12207, 29148, 42010, IEEE 1012, 29119, ISO/IEC 25010), V&V plan with integrity levels, and regression strategy covering code and rule regression
+- ADR-0005 (Lovable scoped to prototypes) and ADR-0006 (free tier versus PHI boundary)
+- `docs/reviews/contributions/` intake mechanism with template, rules and synthesis log
 - Architecture documentation set: `docs/architecture/` with OOAD, source register, index and four ADRs
 - Regulatory traceability matrix (`docs/compliance/regulatory-matrix.md`) with requirement IDs REQ-001..REQ-009
 - Review handoff brief and per-reviewer sections (`docs/reviews/ai-handoff.md`)
@@ -33,6 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- README documents the quality set, review intake and the prototype-hosting boundary
+- `rules/NJ/README.md` records NJ research, five blockers and planned rule IDs
+- Handoff gains questions 9 and 10 on the PHI boundary and verification independence
 - README replaced the org template placeholder with project content
 - CODEOWNERS placeholders resolved to a real account; `rules/` and `docs/compliance/` flagged as compliance-owned
 - ONBOARDING reading order extended with the architecture set

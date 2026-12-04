@@ -48,6 +48,8 @@ These are decided. Challenge them explicitly and say what you would replace them
 6. **Adoption.** DSP turnover and time pressure are the real risk. What in this design would make a DSP go back to paper, and what is missing that would prevent it?
 7. **Safety.** The design says a submitted incident is persisted before validation so a report is never lost. What failure modes remain where a safety report is still lost, delayed or misclassified?
 8. **Ethics.** Data about people with disabilities, often without the person as a system user in v1. What ethical obligations does this design miss — surveillance, data minimisation, the person's own access to their record?
+9. **Hosting and PHI boundary.** [ADR-0006](../architecture/adr/0006-hosting-and-phi-boundary.md) puts prototypes on free tiers with synthetic data and reserves PHI for BAA-covered paid configuration. Is that boundary drawn in a place that will survive contact with a real pilot, or is it easy to erode?
+10. **V&V honesty.** [vv-plan.md](../quality/vv-plan.md) admits low verification independence because the project is one person. Is the mitigation (outside review plus automation) adequate, or is the independence claim simply not defensible?
 
 ## 5. Instructions
 
@@ -62,7 +64,12 @@ These are decided. Challenge them explicitly and say what you would replace them
 
 ## 6. Reviewer sections
 
-Copy the block below for each reviewer, or add a dated file `docs/reviews/YYYY-MM-<reviewer>.md`.
+Two ways to respond, both permanent:
+
+- **Preferred:** add a file at [`contributions/`](contributions/) using [`contributions/_TEMPLATE.md`](contributions/_TEMPLATE.md), named `YYYY-MM-<reviewer>.md`, and open a pull request. This survives independently of the chat you are in.
+- **Alternative:** if you cannot open a PR, use the section block below and paste it into an issue; the owner commits it unmodified with attribution.
+
+Do not edit the design files in a review pull request. Your review is evidence about the design, not a revision of it.
 
 ```markdown
 ### Reviewer: <name / model>

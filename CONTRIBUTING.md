@@ -147,6 +147,25 @@ These aren't arbitrary rules. Each one exists because of a specific failure mode
 
 ---
 
+## Review Contributions (Outside Reviewers, Including Models)
+
+Review input is welcome before any code exists, and it is recorded in the repository rather than in a chat thread. This applies to humans and to AI reviewers alike.
+
+1. Read [`docs/reviews/ai-handoff.md`](docs/reviews/ai-handoff.md) first — it states what is under review and what is already decided.
+2. Copy [`docs/reviews/contributions/_TEMPLATE.md`](docs/reviews/contributions/_TEMPLATE.md) to `docs/reviews/contributions/YYYY-MM-<reviewer>.md`.
+3. Fill every section. `Files actually read:` is mandatory: a review of a file you could not open is not a review.
+4. Label factual claims `verified`, `plausible` or `unsourced`, and cite regulations with a URL.
+5. Open a PR, or paste the file into an issue and the owner commits it unmodified with attribution.
+
+Constraints that apply to review contributions:
+
+- **Do not edit another reviewer's file**, and do not rewrite the design documents in a review PR.
+- **Challenge accepted decisions explicitly** ([ADR-0001 to 0006](docs/architecture/adr/)) rather than designing around them.
+- **Never include real personal data** — no client, family member or staff names, even as examples.
+- **Agreement is not a contribution.** "Looks good" tells us nothing; the design has already had internal review.
+
+---
+
 ## Exceptions to Standard
 
 [This section is populated by the Template Owner when formal exceptions are approved. See `docs/SDLC.md` Section 12.]
