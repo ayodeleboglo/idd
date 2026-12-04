@@ -115,7 +115,7 @@ The first real execution of any part of this specification, recorded because "sp
 |---|---|---|---|
 | 2026-12-04 | L0 and L1 against `person` and `plan_version` | **Pass** | [0002_rls_person_plan_version.sql](../../db/migrations/0002_rls_person_plan_version.sql) applied to a local PostgreSQL **18.6** instance; `db/tests/rls_person_plan_version.sql` ran with `ON_ERROR_STOP`; both tables report `relrowsecurity` and `relforcerowsecurity` true |
 | 2026-12-04 | Negative control | **Pass** | Disabling RLS on `person` made the suite fail with "expected exactly 1 visible row, saw 2", then re-enabling restored green. A suite that cannot fail is not evidence |
-| 2026-12-04 | Version parity | **Not proven** | Production is pinned to PostgreSQL 16; the local run used 18.6. Policy and trigger semantics are stable across these versions, but this is an assumption, not a test |
+| 2026-12-04 | Version parity | **Pass on 16** | `.github/workflows/db.yml` applies the fixture, the migration and the suite to a PostgreSQL 16 service container, then disables RLS and requires the suite to fail. Green. The 18.6 local run and the 16 CI run now agree |
 | 2026-12-04 | L2-L5 | **Not run** | No API, no worker, no silo router exists |
 | 2026-12-04 | Managed-instance behaviour | **Not run** | Cloud SQL role setup (`cloudsqlsuperuser`), connection pooling and `DISCARD ALL` behaviour are untested (CS-01) |
 
