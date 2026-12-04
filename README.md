@@ -86,11 +86,14 @@ New to the project? Read [docs/ONBOARDING.md](docs/ONBOARDING.md) after the arch
 │   ├── quality/
 │   │   ├── README.md         # Standards map: 15288, 12207, 29148, 1012, 29119, 25010
 │   │   ├── vv-plan.md        # Verification and validation plan
+│   │   ├── tenancy-isolation-tests.md  # Tenant isolation test specification (V-1)
 │   │   └── regression-strategy.md  # Code and rule regression
 │   └── reviews/
 │       ├── ai-handoff.md     # Brief for external AI/human reviewers
 │       ├── synthesis.md      # Author's synthesis of reviewer responses
 │       └── contributions/    # One file per outside review, with a template
+├── infra/
+│   └── terraform/            # Cloud SQL module, staging and production environments
 ├── model/
 │   ├── sysml/                # SysML v2 textual requirements model
 │   ├── vdml/                 # Value delivery model (illustrative XML)
@@ -101,6 +104,7 @@ New to the project? Read [docs/ONBOARDING.md](docs/ONBOARDING.md) after the arch
 │   └── README.md             # Rule authoring and review process
 ├── scripts/                  # setup, healthcheck, validate_rules
 ├── src/                      # Product code (empty by design)
+├── AGENTS.md                 # Orientation for AI assistants and outside contributors
 ├── Dockerfile
 ├── docker-compose.yml
 ├── CHANGELOG.md

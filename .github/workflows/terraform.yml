@@ -1,0 +1,58 @@
+# Static validation for infrastructure as code.
+#
+# WHY THIS EXISTS:
+# `terraform validate` needs no credentials and catches schema drift that a
+# careful author still misses: provider upgrades move fields between blocks,
+# and a module that validated last quarter can fail to apply this quarter.
+# This workflow is deliberately NOT a plan gate: a plan needs workload identity
+# federation and a real project, which do not exist yet. Claiming plan coverage
+# without it would be worse than saying nothing.
+
+name: Terraform
+
+on:
+  pull_request:
+    paths:
+      - 'infra/terraform/**'
+      - '.github/workflows/terraform.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'infra/terraform/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Format and validate
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [staging, production]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+          terraform_wrapper: false
+
+      - name: Format check
+        run: terraform fmt -check -recursive infra/terraform
+
+      - name: Init (no backend, no credentials)
+        working-directory: infra/terraform/envs/${{ matrix.env }}
+        run: terraform init -backend=false -input=false
+
+      - name: Validate
+        working-directory: infra/terraform/envs/${{ matrix.env }}
+        run: terraform validate -no-color

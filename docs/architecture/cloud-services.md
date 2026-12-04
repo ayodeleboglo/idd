@@ -26,7 +26,8 @@ The mobile constraint that actually shapes the cloud bill is offline sync: an in
 | Scheduled deadline monitoring | **Cloud Scheduler** | Yes | Runs the deadline sweep (REQ-004 E-7); a missed regulatory deadline is a system defect, so it must not depend on a user action |
 | Secrets | **Secret Manager** | Yes | No credentials in env files or images |
 | Encryption keys | **Cloud KMS** | Yes | Required for a credible key-management answer in an agency security review |
-| Identity | **Identity Platform** | Yes (verify) | MFA, tenant-aware. Note: Firebase Authentication is reported **not** to be on the BAA covered list, which is a common and expensive surprise — verify before choosing it ([Google HIPAA page](https://cloud.google.com/security/compliance/hipaa/)) |
+| Identity | **Identity Platform** | **Yes — verified 2026-12-04** | MFA, tenant-aware, and on the covered list. Constraints from footnote 22 apply: no PHI in attributes, claims, display names or photo URLs; no PHI from federated IdPs; no anonymous accounts; and do not use its client SDKs when interacting with PHI. So the token carries `tenant_id` and roles only, and the SDK authenticates but never touches a record ([covered services terms](https://cloud.google.com/terms/secops/hipaacoveredservices)) |
+| Identity (rejected) | Firebase Authentication | **No — verified absent from the covered list** | The convenient default for a mobile app, and not on the list. "Firebase" appears on that page only as a footer link. A product that reaches for it has a BAA problem on day one |
 | Analytics and reporting | Defer — start with SQL views | n/a | BigQuery is powerful and premature. Add it when reporting queries start hurting, not before |
 
 ### 2.2 Client and edge
@@ -93,7 +94,9 @@ Recorded rather than glossed:
 | Item | Status |
 |---|---|
 | Exact Cloud Run per-request and CPU-second rates | Not captured here; structural cost is low at pilot scale, but do not quote a number without checking |
-| Identity Platform versus Firebase Auth BAA status | Reported by a third party; **must be confirmed on Google's own covered-products page** |
+| Identity Platform versus Firebase Auth BAA status | **Resolved 2026-12-04:** Identity Platform is on the covered list; Firebase Authentication is not. Verified by inspecting Google's covered-services list, not by trusting a third party (S63) |
+| Identity Platform PHI constraints | **Resolved:** footnote 22 forbids PHI in custom attributes and claims, forbids PHI from federated IdPs, forbids anonymous accounts, and forbids using its client SDKs for PHI. The design already satisfies this, but it is now a binding constraint rather than an assumption |
+| Terraform correctness | Module and both environments pass `terraform validate` against provider 8.x (2026-12-04). Never applied; no `plan` has run against a real project |
 | Cloud Logging cost at realistic narrative volume | Unknown until real traffic; set retention and exclusions before pilot |
 | Whether "free tier" usage is inside the BAA | Account-level BAA covers listed products, but free-tier has no SLA or support. The safe rule stands regardless: no PHI on a prototype stack |
 | Actual monthly cost of stage 1 and 2 | Estimate only, until a project is built and billed |

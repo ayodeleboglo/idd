@@ -1,6 +1,8 @@
 # Review Handoff: Outside Analysis
 
-> **What this is.** A brief for outside reviewers — human or AI — asked to critique the design, not to agree with it. Separate from the recommendations it reviews: the analysis is yours to challenge.
+> **What this is.** A brief for outside reviewers — human or AI — asked to critique the design, not to agree with it.
+>
+> **Read [AGENTS.md](../../AGENTS.md) before this.** It records what is closed, what is verified (with dates) and what is forbidden, so that a review spends its effort on the questions below rather than on settled ground. Separate from the recommendations it reviews: the analysis is yours to challenge.
 >
 > Repository: https://github.com/ayodeleboglo/idd (public). Read the files listed below directly.
 

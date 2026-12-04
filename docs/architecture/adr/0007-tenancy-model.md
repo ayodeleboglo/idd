@@ -61,6 +61,6 @@ Revisit if any tenant requires a data residency the pooled region cannot meet, i
 | ID | Item |
 |---|---|
 | T-01 | Decide the tenant identity path: token claim carrying `tenant_id`, plus server-side verification per request |
-| T-02 | Write the RLS test suite shape before the first tenant table exists |
+| T-02 | ~~Write the RLS test suite shape before the first tenant table exists~~ **Specified 2026-12-04:** [../../quality/tenancy-isolation-tests.md](../../quality/tenancy-isolation-tests.md) — six test levels, threat model, fixtures, exit criteria |
 | T-03 | Decide whether a silo tenant shares the same rule-set versions or pins its own |
 | T-04 | Confirm with a prospective agency whether "our own database" is a real requirement or a reassurance question |

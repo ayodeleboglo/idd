@@ -9,8 +9,9 @@
 3. [cloud-services.md](cloud-services.md) — which managed services, what they cost, and where the free tier stops.
 4. [adr/](adr/) — decisions, each with the option rejected and why.
 5. [sources.md](sources.md) — where every claim came from, and what is still unverified.
-6. [../quality/README.md](../quality/README.md) — standards adopted, and explicitly not adopted.
-7. [../reviews/ai-handoff.md](../reviews/ai-handoff.md) — the brief given to outside reviewers (`../reviews/contributions/` holds their responses).
+6. [../quality/tenancy-isolation-tests.md](../quality/tenancy-isolation-tests.md) — the test specification for tenant isolation (V-1).
+7. [../quality/README.md](../quality/README.md) — standards adopted, and explicitly not adopted.
+8. [../reviews/ai-handoff.md](../reviews/ai-handoff.md) — the brief given to outside reviewers (`../reviews/contributions/` holds their responses).
 
 ## Artifacts
 
@@ -27,6 +28,7 @@
 | Rule schema | [../../rules/schema/rule.schema.json](../../rules/schema/rule.schema.json) | JSON Schema 2020-12 | Validated in CI |
 | Rule set, New York | [../../rules/NY/incident.rules.yaml](../../rules/NY/incident.rules.yaml) | YAML | Example only, deadlines TBD |
 | Cloud services and cost | [cloud-services.md](cloud-services.md) | Product specification, BAA status, staged cost model | Recommendation |
+| Infrastructure as code | [../../infra/terraform/](../../infra/terraform/) | Terraform module plus staging and production environments | Validated statically, never applied |
 | Decisions | [adr/](adr/) | Markdown ADRs | 0001-0007 accepted |
 | V&V and regression position | [../quality/](../quality/) | Markdown | Planned, not executed |
 

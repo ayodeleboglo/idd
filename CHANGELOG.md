@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `AGENTS.md`: orientation for AI assistants and outside contributors — closed decisions, dated verified facts, forbidden claims, contribution routes, and why the project does not use a GitHub wiki
+- `docs/quality/tenancy-isolation-tests.md`: tenant isolation test specification with a twelve-item threat model, six test levels (schema conformance through adversarial canary scanning), fixtures, exit criteria and anti-patterns
+- `infra/terraform/`: Cloud SQL module plus staging and production environments — private IP only, TLS enforced, PITR, deletion protection, capped disk autoresize, audit flags
+- `Terraform` workflow: format check and `terraform validate` per environment, no credentials required; explicitly not a plan gate
+- Identity Platform versus Firebase Authentication resolved by direct inspection of Google's covered list: Identity Platform is covered, Firebase Authentication is not
+- Source rows S63a (Identity Platform footnote 22 constraints) and S65 status corrected from unverified secondary to confirmed
 - ADR-0007: tenancy model — pooled schema with row-level security by default, dedicated database on demand, environments always separate
 - `docs/architecture/cloud-services.md`: managed-service specification with BAA status per service, staged cost model for prototype, pilot and production, and an honest comparison against Supabase, Firebase-only, AWS and PaaS hosts
 - `Tenant` added to the domain model with a tenancy section (§4.4), decision D9, and open item O-14
@@ -43,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- ADR-0006 H-01 and H-02 resolved; Identity Platform constraints recorded as binding rather than assumed
 - ADR-0006 corrected: a BAA is account-level over listed products, not simply unavailable on free tiers; the no-PHI-on-free-tier rule is retained for four independent reasons (no SLA, quota suspension, uncovered neighbours, unreviewed logging)
 - README documents the quality set, review intake and the prototype-hosting boundary
 - `rules/NJ/README.md` records NJ research, five blockers and planned rule IDs

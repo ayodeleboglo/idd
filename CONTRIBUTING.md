@@ -4,6 +4,12 @@
 
 ---
 
+## If You Are an AI Assistant
+
+Read [AGENTS.md](AGENTS.md) first. It lists the decisions that are closed, the facts that are verified and dated, the claims that are forbidden, and where an outside opinion is actually useful. A review that reopens D1-D9 without an ADR, or adds a rule whose source is `unverified`, will be closed without discussion.
+
+Outside opinions go in `docs/reviews/contributions/` as a pull request, one file per reviewer, using the template there. Do not push directly to `main`, and do not add a GitHub wiki: the wiki is a separate repository outside review, CI and CODEOWNERS, so it would become a second, unaudited source of truth for a project whose value is traceability.
+
 ## Before Your First PR
 
 1. Read `docs/ONBOARDING.md` — it walks you through environment setup and your first PR exercise
