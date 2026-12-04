@@ -78,3 +78,4 @@ Rules for using a model as reviewer, learned the hard way in this repository:
 | BR-01 | No second reviewer exists, so required approval is currently bypassable by the owner. Add one before the first agency |
 | BR-02 | Reviewer calibration (five seeded defects) has not been run against any model |
 | BR-03 | Required checks cover four aggregates; a new workflow is not automatically required, and will not be until someone adds it |
+| BR-04 | Dependabot's terraform entry pointed at `/infra/terraform`, which contains no `.tf` files; the first run failed with "No files found". Now one entry per environment. Re-check after the next run rather than assuming the fix worked |
