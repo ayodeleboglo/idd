@@ -77,10 +77,20 @@ jobs:
 
       - name: Confirm no real personal data markers in fixtures
         run: |
-          # Cheap guard against pasting real incident narratives or client names into the repo.
-          # Not a substitute for review; it catches the obvious mistake.
-          if grep -rIn --exclude-dir=.git -E 'patient name:|client name:|DOB: [0-9]' . ; then
+          # Cheap guard against pasting real incident narratives or client names into
+          # fixtures. Not a substitute for review; it catches the obvious mistake.
+          # Scoped to fixture locations on purpose: an unscoped grep matches this
+          # workflow file itself, which is how this check failed the first time.
+          targets=""
+          for d in tests/testdata fixtures seeds src/**/fixtures; do
+            [ -d "$d" ] && targets="$targets $d"
+          done
+          if [ -z "$targets" ]; then
+            echo "No fixture directories yet; nothing to scan."
+            exit 0
+          fi
+          if grep -rIn -E 'patient name:|client name:|DOB: [0-9]' $targets ; then
             echo "::error::Possible real personal data. Use synthetic fixtures only."
             exit 1
           fi
-          echo "No obvious personal-data markers found."
+          echo "No obvious personal-data markers found in:$targets"
